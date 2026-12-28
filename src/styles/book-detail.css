@@ -1,0 +1,1037 @@
+/* ============================================================================
+ * Page 04 & Page 05 Shared Physical Open-Book Spread + Arc Recommendations
+ * Restored 1:1 to owner's hand-tuned 817 x 665px printed book spread
+ * (Detail-Recipe-1440.pdf, 11 金汤力 · 故事.pdf, 12 金汤力 · 更多金酒调饮.pdf,
+ *  and 杯卡 01 · 马天尼杯.pdf)
+ * ============================================================================ */
+
+.detail-page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.detail-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-base);
+  color: var(--ink-muted);
+}
+
+.detail-main {
+  width: 100%;
+  padding-top: 76px;
+  padding-bottom: 96px;
+}
+
+.detail-back-bar {
+  width: 817px;
+  max-width: calc(100% - 64px);
+  margin: 4px auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-back-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-family: var(--font-zh);
+  font-weight: 300;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.detail-back-btn:hover {
+  color: var(--ink-primary);
+}
+
+.detail-flip-hint {
+  font-family: var(--font-zh);
+  font-weight: 300;
+  font-size: 11px;
+  color: var(--ink-muted);
+  user-select: none;
+}
+
+/* ---------- Physical Open-Book Spread (817 x 665px) ---------- */
+.detail-book-stage {
+  display: flex;
+  justify-content: center;
+  padding: 6px 32px 24px;
+  overflow-x: clip;
+}
+
+.detail-book-parallax {
+  transform-origin: center 68%;
+  will-change: transform, opacity;
+}
+
+.detail-arc-block {
+  width: 100%;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.book-spread-wrap {
+  position: relative;
+  width: 817px;
+  max-width: calc(100vw - 80px);
+  height: 665px;
+  will-change: transform, opacity;
+}
+
+.book-spread-wrap.is-closing {
+  transition: transform 170ms cubic-bezier(0.4, 0, 1, 1), opacity 160ms ease;
+  transform: scale(0.955) translate3d(0, 8px, 0);
+  opacity: 0;
+}
+
+/* Seamless edge linear gradients + quarter-radial corner transitions (0 seams, 0 notches) */
+.book-shadow {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.book-shadow--left {
+  left: -34px;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  background: linear-gradient(
+    to left,
+    rgba(31, 41, 55, 0.068) 0%,
+    rgba(31, 41, 55, 0.026) 42%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--right {
+  right: -34px;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  background: linear-gradient(
+    to right,
+    rgba(31, 41, 55, 0.068) 0%,
+    rgba(31, 41, 55, 0.026) 42%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--bottom {
+  left: 0;
+  right: 0;
+  bottom: -34px;
+  height: 34px;
+  background: linear-gradient(
+    to bottom,
+    rgba(31, 41, 55, 0.068) 0%,
+    rgba(31, 41, 55, 0.026) 42%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--top {
+  left: 0;
+  right: 0;
+  top: -26px;
+  height: 26px;
+  background: linear-gradient(
+    to top,
+    rgba(31, 41, 55, 0.044) 0%,
+    rgba(31, 41, 55, 0.014) 45%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--bl {
+  left: -34px;
+  bottom: -34px;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(
+    circle at 100% 0%,
+    rgba(31, 41, 55, 0.068) 0%,
+    rgba(31, 41, 55, 0.026) 42%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--br {
+  right: -34px;
+  bottom: -34px;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(
+    circle at 0% 0%,
+    rgba(31, 41, 55, 0.068) 0%,
+    rgba(31, 41, 55, 0.026) 42%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--tl {
+  left: -34px;
+  top: -26px;
+  width: 34px;
+  height: 26px;
+  background: radial-gradient(
+    ellipse 34px 26px at 100% 100%,
+    rgba(31, 41, 55, 0.044) 0%,
+    rgba(31, 41, 55, 0.014) 45%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-shadow--tr {
+  right: -34px;
+  top: -26px;
+  width: 34px;
+  height: 26px;
+  background: radial-gradient(
+    ellipse 34px 26px at 0% 100%,
+    rgba(31, 41, 55, 0.044) 0%,
+    rgba(31, 41, 55, 0.014) 45%,
+    rgba(31, 41, 55, 0) 100%
+  );
+}
+
+.book-spread {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-canvas);
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+}
+
+.book-spine {
+  width: 1px;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(31, 41, 55, 0.14) 0px,
+    rgba(31, 41, 55, 0.14) 7px,
+    transparent 7px,
+    transparent 15px
+  );
+}
+
+/* Left Page — Fixed Specimen View */
+.book-page--left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 28px 36px;
+  min-width: 0;
+}
+
+.book-left-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-left-en {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 32px;
+  letter-spacing: -0.024em;
+  color: #202020;
+}
+
+.book-left-ja {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.065em;
+  color: #636363;
+}
+
+.book-left-media {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 24px;
+}
+
+.book-left-img {
+  width: 332px;
+  height: 332px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+
+.book-left-img--glassware {
+  width: 356px;
+  height: 416px;
+}
+
+/* Right Page — Stacked Perforated Paper Tear-Off Architecture */
+.book-page--right {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.book-right-inner {
+  width: 100%;
+  height: 100%;
+  padding: 34px 30px 20px 44px;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-right-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.book-right-stack.is-expanding .book-layer--story {
+  visibility: hidden;
+}
+
+.book-right-stack.is-expanding .book-layer--recipe .book-face--recipe {
+  animation: book-content-emerge 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes book-content-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  42% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.book-layer {
+  position: absolute;
+  inset: 0;
+  padding: 34px 30px 38px 44px;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+}
+
+.book-layer--story {
+  z-index: 1;
+}
+
+.book-layer--recipe {
+  z-index: 2;
+  transform-origin: 0% 82%;
+  will-change: transform, opacity, box-shadow;
+}
+
+.book-layer--recipe::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='16' viewBox='0 0 4 16'%3E%3Cpath d='M4 0 L1.5 2 L4 4 L1.5 6 L4 8 L1.5 10 L4 12 L1.5 14 L4 16 Z' fill='%23FFFFFF' stroke='rgba(31,41,55,0.16)' stroke-width='0.6'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  transition: opacity 100ms ease;
+}
+
+.book-layer--recipe.is-state-tearing::before,
+.book-layer--recipe.is-state-reattaching::before {
+  opacity: 1;
+}
+
+.book-tear-zip {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(31, 41, 55, 0) 0%,
+    rgba(31, 41, 55, 0.24) 65%,
+    rgba(31, 41, 55, 0.08) 100%
+  );
+  transform-origin: top center;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+.book-tear-zip.is-ripping {
+  animation: seam-unzip 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes seam-unzip {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.9;
+  }
+  65% {
+    transform: scaleY(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+.book-layer--recipe.is-state-recipe {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.book-layer--recipe.is-state-tearing {
+  pointer-events: none;
+  animation: paper-tear-off 560ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+}
+
+.book-layer--recipe.is-state-story {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(172px, 148px, 0) rotate(12deg);
+}
+
+.book-layer--recipe.is-state-reattaching {
+  pointer-events: none;
+  animation: paper-reattach 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes paper-tear-off {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+    box-shadow: 0 0 0 rgba(31, 41, 55, 0);
+  }
+  24% {
+    transform: translate3d(18px, 10px, 0) rotate(2.6deg);
+    opacity: 1;
+    box-shadow: -8px 10px 22px rgba(31, 41, 55, 0.09);
+  }
+  60% {
+    transform: translate3d(96px, 78px, 0) rotate(8.6deg);
+    opacity: 0.78;
+    box-shadow: -14px 20px 34px rgba(31, 41, 55, 0.11);
+  }
+  100% {
+    transform: translate3d(172px, 148px, 0) rotate(12deg);
+    opacity: 0;
+    box-shadow: -16px 24px 38px rgba(31, 41, 55, 0);
+  }
+}
+
+@keyframes paper-reattach {
+  0% {
+    transform: translate3d(124px, 96px, 0) rotate(8.2deg);
+    opacity: 0;
+    box-shadow: -12px 16px 28px rgba(31, 41, 55, 0.08);
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+    box-shadow: 0 0 0 rgba(31, 41, 55, 0);
+  }
+}
+
+.book-right-head {
+  flex: 0 0 auto;
+  margin-bottom: 24px;
+}
+
+.book-right-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.book-right-title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.book-right-zh {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.06em;
+  color: #202020;
+}
+
+.book-right-en {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 22px;
+  letter-spacing: -0.024em;
+  color: #202020;
+}
+
+.book-right-no {
+  flex: 0 0 auto;
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: -0.015em;
+  color: #202020;
+}
+
+.book-right-ja {
+  margin-top: 4px;
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 11.4px;
+  line-height: 16px;
+  letter-spacing: 0.065em;
+  color: #636363;
+}
+
+.book-face {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 24px;
+}
+
+/* ---------- Face 0: Recipe & Flavor ---------- */
+.recipe-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.recipe-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-row-group {
+  display: grid;
+  grid-template-columns: 94px 1fr;
+  column-gap: 12px;
+  align-items: start;
+}
+
+.recipe-label {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 9.5px;
+  line-height: 16px;
+  letter-spacing: 0.055em;
+  color: #202020;
+  text-transform: uppercase;
+  padding-top: 1px;
+}
+
+.recipe-label-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-sublabel {
+  font-family: var(--font-zh);
+  font-weight: 300;
+  font-size: 9px;
+  line-height: 12px;
+  color: #636363;
+}
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.recipe-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10.5px;
+  line-height: 16px;
+  color: #202020;
+}
+
+.recipe-line__name {
+  font-family: var(--font-zh);
+  font-weight: 300;
+  flex: 0 1 auto;
+}
+
+.recipe-line__dots {
+  flex: 1 1 12px;
+  border-bottom: 1px dotted #d2d6dc;
+  transform: translateY(-3px);
+}
+
+.recipe-line__amt {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.recipe-method {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 10.5px;
+  line-height: 20px;
+  color: #202020;
+}
+
+/* 6-axis 5-dot FLAVOR matrix */
+.flavor-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.flavor-pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+.flavor-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flavor-cell__name {
+  font-family: var(--font-zh);
+  font-weight: 300;
+  font-size: 10px;
+  line-height: 14px;
+  color: #202020;
+  width: 22px;
+  flex: 0 0 22px;
+}
+
+.flavor-cell__name--wide {
+  width: 24px;
+  flex: 0 0 24px;
+}
+
+.flavor-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.flavor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d8dce2;
+}
+
+.flavor-dot.is-on {
+  background: #374151;
+}
+
+/* TASTING NOTES anchored at bottom of recipe face */
+.recipe-tasting {
+  padding-top: 16px;
+}
+
+.recipe-tasting__label {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 10.5px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  color: #202020;
+  margin-bottom: 10px;
+}
+
+.recipe-tasting__text {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 300;
+  font-size: 10.5px;
+  line-height: 19px;
+  color: #202020;
+  text-wrap: pretty;
+}
+
+/* Elastic density scaling for complex recipes like #098 (9 ingredients + 3 garnishes) */
+.book-right-stack.is-dense .book-face--recipe {
+  padding-top: 8px;
+}
+
+.book-right-stack.is-dense .recipe-sections {
+  gap: 18px;
+}
+
+.book-right-stack.is-dense .recipe-list {
+  gap: 4px;
+}
+
+.book-right-stack.is-dense .flavor-matrix {
+  gap: 10px;
+}
+
+.book-right-stack.is-very-dense .book-layer {
+  padding: 28px 30px 34px 44px;
+}
+
+.book-right-stack.is-very-dense .book-right-head {
+  margin-bottom: 12px;
+}
+
+.book-right-stack.is-very-dense .book-face--recipe {
+  padding-top: 4px;
+}
+
+.book-right-stack.is-very-dense .recipe-sections {
+  gap: 14px;
+}
+
+.book-right-stack.is-very-dense .recipe-line {
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.book-right-stack.is-very-dense .recipe-list {
+  gap: 3px;
+}
+
+.book-right-stack.is-very-dense .recipe-method {
+  font-size: 10px;
+  line-height: 17px;
+}
+
+.book-right-stack.is-very-dense .flavor-matrix {
+  gap: 8px;
+}
+
+.book-right-stack.is-very-dense .recipe-tasting {
+  padding-top: 8px;
+}
+
+/* ---------- Face 1: Story & Culture (11 金汤力 · 故事.pdf) ---------- */
+.book-face--story {
+  padding-top: 18px;
+}
+
+.story-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.story-year {
+  font-family: var(--font-latin);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 18px;
+  color: #575757;
+  margin-bottom: 10px;
+}
+
+.story-title {
+  margin: 0 0 24px;
+  font-family: var(--font-zh);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 28px;
+  color: #262626;
+}
+
+.story-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.story-para {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 26px;
+  color: #414141;
+  text-wrap: pretty;
+}
+
+.story-source {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: #646464;
+  padding-top: 16px;
+}
+
+/* Bottom tiny 2-dot progress indicator (• •) */
+.book-dots {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.book-dots--floating {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 4;
+  padding-top: 0;
+}
+
+.book-dot {
+  appearance: none;
+  border: none;
+  padding: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d0d4da;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.book-dot.is-active {
+  background: #374151;
+}
+
+/* ---------- Centered Circular Down Arrow below Book Card ---------- */
+.detail-arc-cue {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 8px;
+}
+
+.detail-arc-cue__btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-arc-cue__btn:hover {
+  opacity: 1;
+  transform: translateY(3px);
+}
+
+.detail-arc-cue__btn.is-up:hover {
+  transform: translateY(-3px);
+}
+
+.detail-arc-cue__icon {
+  display: block;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(0deg);
+}
+
+.detail-arc-cue__btn.is-up .detail-arc-cue__icon {
+  transform: rotate(180deg);
+}
+
+/* ---------- Single-Center Continuous 60fps Arc Recommendations ---------- */
+.arc-section {
+  width: 100%;
+  padding: 28px 0 88px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.arc-heading {
+  margin: 0 0 44px;
+  font-family: var(--font-zh);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.arc-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  height: 540px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.arc-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.arc-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  background: var(--bg-surface);
+  border-radius: 2px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 18px 24px;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.arc-card:hover {
+  background: var(--bg-surface-hover);
+}
+
+.arc-card__head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.arc-card__zh {
+  font-family: var(--font-zh);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--ink-primary);
+}
+
+.arc-card.is-center .arc-card__zh {
+  font-size: 21px;
+  line-height: 26px;
+}
+
+.arc-card__en {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+
+.arc-card.is-center .arc-card__en {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.arc-card__media {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.arc-card__img {
+  width: 82%;
+  height: 82%;
+  max-width: 210px;
+  max-height: 210px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.arc-arrow {
+  position: absolute;
+  top: 210px;
+  z-index: 25;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.arc-arrow:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.arc-arrow--left {
+  left: 24px;
+}
+
+.arc-arrow--right {
+  right: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-layer--recipe,
+  .book-tear-zip,
+  .book-spread-wrap,
+  .arc-card,
+  .detail-arc-cue__btn,
+  .detail-arc-cue__icon {
+    transition: none;
+    animation: none;
+  }
+}

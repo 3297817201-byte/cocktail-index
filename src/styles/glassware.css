@@ -1,0 +1,262 @@
+/* ============================================================================
+ * Page 05: 21 Glassware Index — Shares Owner's Exact 817 x 665px BookSpread
+ * Aligned 1:1 with 杯卡 01 · 马天尼杯.pdf & _review/full-site/05-glassware-01.png
+ * ============================================================================ */
+
+.glassware-page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.glassware-main {
+  width: 100%;
+  padding-top: 72px;
+  padding-bottom: 36px;
+}
+
+.glassware-back-row {
+  width: 817px;
+  max-width: calc(100% - 64px);
+  margin: 0 auto 4px;
+}
+
+.glassware-controls {
+  width: 817px;
+  max-width: calc(100% - 64px);
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.glassware-page .detail-book-stage {
+  padding: 2px 32px 14px;
+}
+
+.glassware-breathe {
+  animation: glass-breathe-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes glass-breathe-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.glassware-families {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.glassware-family-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.glassware-family-btn:hover {
+  color: var(--ink-primary);
+}
+
+.glassware-family-btn.is-active {
+  color: var(--ink-primary);
+  font-weight: 500;
+  border-bottom-color: var(--ink-primary);
+}
+
+.glassware-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.glassware-nav-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.glassware-nav-btn:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.glassware-counter {
+  font-family: var(--font-latin);
+  font-size: 12px;
+  color: var(--ink-muted);
+  min-width: 48px;
+  text-align: center;
+}
+
+/* Right page inside shared 817 x 665px BookSpread */
+.glassware-right-inner {
+  cursor: default;
+}
+
+.glassware-right-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 28px;
+  padding-bottom: 20px;
+}
+
+.glassware-reps__line {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 20px;
+  color: #202020;
+}
+
+.glassware-reps__prefix {
+  color: #202020;
+  margin-right: 2px;
+}
+
+.glassware-reps__links {
+  display: inline;
+}
+
+.glassware-reps__sep {
+  color: var(--ink-muted);
+  margin: 0 2px;
+}
+
+.glassware-rep-link {
+  color: #202020;
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 41, 55, 0.28);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+
+.glassware-rep-link:hover {
+  color: var(--ink-primary);
+  text-decoration-color: var(--ink-primary);
+}
+
+.glassware-reps__plain {
+  color: var(--ink-secondary);
+}
+
+/* Single-row horizontally scrollable 21-item switcher strip with soft side fade masks */
+.glassware-strip {
+  width: 817px;
+  max-width: calc(100% - 64px);
+  margin: 12px auto 0;
+  padding: 4px 36px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #1c232b 32px,
+    #1c232b calc(100% - 32px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #1c232b 32px,
+    #1c232b calc(100% - 32px),
+    transparent
+  );
+}
+
+.glassware-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.glassware-strip.is-dragging {
+  cursor: grabbing;
+}
+
+.glassware-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.glassware-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.glassware-pill.is-active {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.glassware-pill__no {
+  font-family: var(--font-latin);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.glassware-disclaimer {
+  width: 817px;
+  max-width: calc(100% - 64px);
+  margin: 10px auto 0;
+  text-align: center;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}

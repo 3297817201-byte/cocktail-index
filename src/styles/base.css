@@ -1,0 +1,259 @@
+/* ============================================================================
+ * Cocktail Index — Design System v2 Hard Spec
+ * 12-Column Swiss Grid · 8px Spacing Scale · 8-Step Integer Type Scale
+ * WCAG 2.1 AA 9-Color Cold Neutral Token System · 3-Step Radii
+ * ============================================================================ */
+
+:root {
+  /* Typography Families */
+  --font-sans: 'Zen Kaku Gothic New', 'MiSans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-zh: 'MiSans', 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-latin: 'Zen Kaku Gothic New', 'MiSans', sans-serif;
+
+  /* 12-Column Swiss Grid Container Geometry (>=1440px) */
+  --container-max: 1360px;
+  --page-gutter: 40px;
+  --container-outer: 1440px;
+  --grid-gap: 24px;
+  --header-height: 72px;
+
+  /* Strict 8px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* 8-Step Integer Modular Type Scale (strictly {11, 12, 13, 14, 16, 20, 24, 36}) */
+  --text-overline: 11px;  /* ONLY ALL-CAPS English overlines, weight 500, tracking 0.10em */
+  --text-xs: 12px;        /* Japanese name / #no / source / date / auxiliary counts */
+  --text-sm: 13px;        /* List English name / filter terms / secondary buttons / shortcut hint */
+  --text-base: 14px;      /* Core body copy: ingredients, method, tasting notes, story, nav, input */
+  --text-md: 16px;        /* List Chinese name / daily tasting emphasis / about body */
+  --text-lg: 20px;        /* Story title / section heading */
+  --text-xl: 24px;        /* Detail main title / daily title / gallery center card title */
+  --text-2xl: 36px;       /* About main headline / hero brand wordmark */
+
+  /* WCAG 2.1 AA 9-Color Cold Neutral Token System (zero pure black, zero warm grays) */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F7F8F9;
+  --bg-surface-hover: #EEF0F3;
+  --border-subtle: #E5E8EC;
+  --border-strong: #C8CFD8;
+  --ink-primary: #1C232B;
+  --ink-secondary: #464E58;
+  --ink-muted: #636C77;
+  --ink-disabled: #9AA3AE;
+
+  /* 3-Step Border Radii */
+  --radius-card: 2px;
+  --radius-panel: 6px;
+  --radius-pill: 999px;
+}
+
+@media (max-width: 1439px) {
+  :root {
+    --container-max: 100%;
+    --page-gutter: 32px;
+    --container-outer: 100%;
+    --grid-gap: 20px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-canvas);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 400;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ---------- Shared Swiss Grid Container (strict vertical edge alignment across all 6 pages) ---------- */
+.page-container {
+  width: 100%;
+  max-width: var(--container-outer);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
+}
+
+/* ---------- Unified Brand Wordmark (single brand DNA across Home & Header) ---------- */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-latin);
+  color: var(--ink-primary);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  text-transform: lowercase;
+}
+
+.brand-wordmark--hero {
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  /* Compensate trailing letter-spacing optically without inflating box width */
+  margin-right: -0.24em;
+}
+
+.brand-wordmark--header {
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+}
+
+/* ---------- Site-Wide Direction-Aware Spatial Depth Route Transitions ---------- */
+.spatial-stage {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  transform-origin: center 42vh;
+}
+
+.spatial-stage.is-exiting-forward {
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: spatial-exit-forward 210ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.spatial-stage.is-entering-forward {
+  will-change: transform, opacity;
+  animation: spatial-enter-forward 510ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spatial-stage.is-exiting-back {
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: spatial-exit-back 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.spatial-stage.is-entering-back {
+  will-change: transform, opacity;
+  animation: spatial-enter-back 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes spatial-exit-forward {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.965) translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes spatial-enter-forward {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes spatial-exit-back {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.025) translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes spatial-enter-back {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.page-breathe-enter {
+  min-height: 100vh;
+}
+
+.page-back-row {
+  margin-bottom: var(--space-4);
+}
+
+.page-back-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: var(--space-1) 0;
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-back-btn:hover {
+  color: var(--ink-primary);
+  transform: translateX(-2px);
+}
+
+.page-back-btn:focus-visible {
+  outline: 1px solid var(--border-strong);
+  outline-offset: 4px;
+  border-radius: var(--radius-panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spatial-stage.is-exiting-forward,
+  .spatial-stage.is-entering-forward,
+  .spatial-stage.is-exiting-back,
+  .spatial-stage.is-entering-back {
+    animation: none;
+  }
+  .page-back-btn {
+    transition: none;
+  }
+}

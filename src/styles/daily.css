@@ -1,0 +1,429 @@
+/* ============================================================================
+ * Dedicated Daily Recommendation Page (/daily)
+ * Design System v2: Left-Aligned Swiss Editorial · 12-Col Grid (5 + 1 + 6)
+ * ============================================================================ */
+
+.daily-page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.daily-main {
+  min-height: 100vh;
+  padding-top: calc(var(--header-height) + var(--space-4));
+  padding-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.daily-top-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Strictly Left-Aligned Swiss Editorial Header ---------- */
+.daily-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--space-2);
+}
+
+.daily-date-stamp {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.daily-title {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 500;
+  font-size: var(--text-xl);
+  line-height: 32px;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+/* ---------- Breathing Switch Animation ---------- */
+.daily-breathe {
+  animation: daily-breathe-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes daily-breathe-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- 12-Column Swiss Grid Stage: Left 5 cols Card + 1 col Gap + Right 6 cols Copy ---------- */
+.daily-stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  align-items: center;
+}
+
+.daily-card {
+  grid-column: 1 / span 5;
+  appearance: none;
+  border: none;
+  width: 100%;
+  min-height: 496px;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-card:hover {
+  background: var(--bg-surface-hover);
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 40px rgba(28, 35, 43, 0.055);
+}
+
+.daily-card:focus-visible {
+  outline: 1px solid var(--border-strong);
+  outline-offset: 4px;
+}
+
+.daily-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.daily-card__no {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-1);
+}
+
+.daily-card__zh {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 500;
+  font-size: var(--text-xl);
+  line-height: 32px;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.daily-card__en {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 20px;
+  color: var(--ink-secondary);
+}
+
+.daily-card__ja {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.daily-card__media {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--space-4);
+}
+
+.daily-card__img {
+  width: min(320px, 82%);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-card:hover .daily-card__img {
+  transform: scale(1.03);
+}
+
+/* Right 6 Columns: Editorial Tasting Notes, Specs, Flavor Dots & CTA */
+.daily-editorial {
+  grid-column: 7 / span 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.daily-eyebrow {
+  font-family: var(--font-latin);
+  font-weight: 500;
+  font-size: var(--text-overline);
+  line-height: 16px;
+  letter-spacing: 0.10em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.daily-tasting {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-md);
+  line-height: 28px;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+  max-width: 520px;
+}
+
+.daily-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: var(--space-8) 0 var(--space-6);
+}
+
+.daily-specs {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-6);
+}
+
+.daily-spec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.daily-spec__label {
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.daily-spec__value {
+  margin: 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 22px;
+  color: var(--ink-secondary);
+}
+
+.daily-spec__value--stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.daily-spec__line {
+  display: block;
+}
+
+/* 6-Axis Minimal Flavor Dots */
+.daily-flavor {
+  width: 100%;
+  margin-top: var(--space-8);
+}
+
+.daily-flavor__label {
+  font-family: var(--font-latin);
+  font-weight: 500;
+  font-size: var(--text-overline);
+  line-height: 16px;
+  letter-spacing: 0.10em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  margin-bottom: var(--space-3);
+}
+
+.daily-flavor__matrix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 340px;
+}
+
+.daily-flavor__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-6);
+}
+
+.daily-flavor__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.daily-flavor__name {
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--ink-secondary);
+  width: 28px;
+  flex: 0 0 28px;
+}
+
+.daily-flavor__name--wide {
+  width: 30px;
+  flex: 0 0 30px;
+}
+
+/* Restrained Primary CTA */
+.daily-cta-row {
+  margin-top: var(--space-8);
+}
+
+.daily-open-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.daily-open-btn:hover {
+  border-color: var(--ink-primary);
+  background: var(--bg-surface);
+  box-shadow: 0 6px 18px rgba(28, 35, 43, 0.05);
+}
+
+.daily-open-btn__arrow {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-open-btn:hover .daily-open-btn__arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Bottom Restrained Day Switcher & Inspiration Footer ---------- */
+.daily-footer {
+  width: 100%;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.daily-day-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.daily-day-status {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  min-width: 76px;
+  text-align: center;
+}
+
+.daily-ctrl-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: var(--space-1) 0;
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.daily-ctrl-btn:hover:not(:disabled) {
+  color: var(--ink-primary);
+}
+
+/* Strictly --ink-disabled (#9AA3AE) with opacity: 1 (zero low-opacity stacking) */
+.daily-ctrl-btn:disabled {
+  color: var(--ink-disabled);
+  opacity: 1;
+  cursor: default;
+}
+
+.daily-ctrl-btn--reset {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+
+.daily-ctrl-btn--inspire {
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-breathe,
+  .daily-card,
+  .daily-card__img,
+  .daily-open-btn,
+  .daily-open-btn__arrow {
+    animation: none;
+    transition: none;
+  }
+}
