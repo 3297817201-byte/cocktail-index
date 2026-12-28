@@ -1,0 +1,371 @@
+{
+  "disclaimer": "以上杯型的形态与常见用途参考了 Difford's Guide、European Bartender School 及玻璃器皿制造商的分类资料；实际酒款并没有唯一指定的杯型。",
+  "items": [
+    {
+      "id": "martini-glass",
+      "no": "#01",
+      "index": 1,
+      "category": "高脚鸡尾酒杯",
+      "nameZh": "马天尼杯",
+      "nameEn": "Martini Glass",
+      "nameJa": "マティーニグラス",
+      "alias": null,
+      "capacity": "120–180 ml",
+      "description": "标志性的倒三角杯身与细长杯脚，构成了鸡尾酒文化中极具辨识度的经典轮廓。通常用于不带冰块上桌的鸡尾酒。",
+      "representativeDrinksText": "干马天尼、世界大都会",
+      "representativeCocktailIds": [
+        "dry-martini",
+        "cosmopolitan"
+      ],
+      "image": "/kb/glassware/martini-glass.webp"
+    },
+    {
+      "id": "coupe-glass",
+      "no": "#02",
+      "index": 2,
+      "category": "高脚鸡尾酒杯",
+      "nameZh": "碟形杯",
+      "nameEn": "Coupe Glass",
+      "nameJa": "クープグラス",
+      "alias": null,
+      "capacity": "150–210 ml",
+      "description": "圆润而浅敞的杯身，带有复古的优雅气质。早期用于香槟，如今广泛应用于经典鸡尾酒。",
+      "representativeDrinksText": "代基里、纸飞机",
+      "representativeCocktailIds": [
+        "daiquiri",
+        "paper-plane"
+      ],
+      "image": "/kb/glassware/coupe-glass.webp"
+    },
+    {
+      "id": "nick-and-nora",
+      "no": "#03",
+      "index": 3,
+      "category": "高脚鸡尾酒杯",
+      "nameZh": "尼克与诺拉杯",
+      "nameEn": "Nick & Nora",
+      "nameJa": "ニック＆ノラグラス",
+      "alias": null,
+      "capacity": "130–160 ml",
+      "description": "小巧的杯身与略微收拢的杯口，使它拥有比传统马天尼杯更加内敛的形态。名称源于小说《瘦子》中的夫妻侦探角色。",
+      "representativeDrinksText": "曼哈顿、吉姆雷特",
+      "representativeCocktailIds": [
+        "manhattan",
+        "gimlet"
+      ],
+      "image": "/kb/glassware/nick-and-nora.webp"
+    },
+    {
+      "id": "margarita-glass",
+      "no": "#04",
+      "index": 4,
+      "category": "高脚鸡尾酒杯",
+      "nameZh": "玛格丽特杯",
+      "nameEn": "Margarita Glass",
+      "nameJa": "マルガリータグラス",
+      "alias": null,
+      "capacity": "240–350 ml",
+      "description": "独特的双层曲线杯身与宽阔杯口，为盐边、水果及其他装饰留出了充足空间。",
+      "representativeDrinksText": "玛格丽特",
+      "representativeCocktailIds": [
+        "margarita"
+      ],
+      "image": "/kb/glassware/margarita-glass.webp"
+    },
+    {
+      "id": "old-fashioned-glass",
+      "no": "#05",
+      "index": 5,
+      "category": "直身与矮身杯",
+      "nameZh": "古典杯",
+      "nameEn": "Old Fashioned Glass",
+      "nameJa": "オールドファッションドグラス",
+      "alias": null,
+      "capacity": "180–270 ml",
+      "description": "低矮、宽敞且稳定的杯身，适合容纳大块冰块，充分展现酒液的色泽与质感。",
+      "representativeDrinksText": "古典、尼格罗尼、教父",
+      "representativeCocktailIds": [
+        "old-fashioned",
+        "negroni",
+        "godfather"
+      ],
+      "image": "/kb/glassware/old-fashioned-glass.webp"
+    },
+    {
+      "id": "highball-glass",
+      "no": "#06",
+      "index": 6,
+      "category": "直身与矮身杯",
+      "nameZh": "高球杯",
+      "nameEn": "Highball Glass",
+      "nameJa": "ハイボールグラス",
+      "alias": null,
+      "capacity": "240–350 ml",
+      "description": "简洁的直筒造型，兼顾容量与实用性，常用于加入冰块、气泡饮料或果汁的长饮型鸡尾酒。",
+      "representativeDrinksText": "高球、自由古巴、金汤力",
+      "representativeCocktailIds": [
+        "whisky-highball",
+        "cuba-libre",
+        "gin-tonic"
+      ],
+      "image": "/kb/glassware/highball-glass.webp"
+    },
+    {
+      "id": "collins-glass",
+      "no": "#07",
+      "index": 7,
+      "category": "直身与矮身杯",
+      "nameZh": "柯林斯杯",
+      "nameEn": "Collins Glass",
+      "nameJa": "コリンズグラス",
+      "alias": null,
+      "capacity": "300–410 ml",
+      "description": "相较于常见的高球杯，其轮廓通常更加修长，适合呈现层次丰富的长饮与气泡鸡尾酒。",
+      "representativeDrinksText": "汤姆柯林斯、金菲士",
+      "representativeCocktailIds": [
+        "tom-collins",
+        "gin-fizz"
+      ],
+      "image": "/kb/glassware/collins-glass.webp"
+    },
+    {
+      "id": "zombie-glass",
+      "no": "#08",
+      "index": 8,
+      "category": "直身与矮身杯",
+      "nameZh": "僵尸杯",
+      "nameEn": "Zombie Glass",
+      "nameJa": "ゾンビグラス",
+      "alias": null,
+      "capacity": "360–470 ml",
+      "description": "高挑细长的杯身拥有充足的容量，常见于热带风格鸡尾酒的呈现。",
+      "representativeDrinksText": "僵尸、热带长饮",
+      "representativeCocktailIds": [
+        "zombie"
+      ],
+      "image": "/kb/glassware/zombie-glass.webp"
+    },
+    {
+      "id": "copa-de-balon",
+      "no": "#09",
+      "index": 9,
+      "category": "曲线与气泡酒杯",
+      "nameZh": "气球杯",
+      "nameEn": "Copa de Balón",
+      "nameJa": "バルーングラス",
+      "alias": null,
+      "capacity": "550–700 ml",
+      "description": "饱满的球形杯身能够容纳大量冰块、水果与香草，尤其适合西班牙风格的金汤力。",
+      "representativeDrinksText": "金汤力、斯普里茨",
+      "representativeCocktailIds": [
+        "gin-tonic",
+        "aperol-spritz"
+      ],
+      "image": "/kb/glassware/copa-de-balon.webp"
+    },
+    {
+      "id": "hurricane-glass",
+      "no": "#10",
+      "index": 10,
+      "category": "曲线与气泡酒杯",
+      "nameZh": "飓风杯",
+      "nameEn": "Hurricane Glass",
+      "nameJa": "ハリケーングラス",
+      "alias": null,
+      "capacity": "400–600 ml",
+      "description": "灵感来自飓风灯的曲线轮廓，具有鲜明的热带风格，是许多水果型鸡尾酒的经典容器。",
+      "representativeDrinksText": "飓风、蓝色夏威夷、椰林飘香",
+      "representativeCocktailIds": [
+        "hurricane",
+        "blue-hawaii",
+        "pina-colada"
+      ],
+      "image": "/kb/glassware/hurricane-glass.webp"
+    },
+    {
+      "id": "champagne-flute",
+      "no": "#11",
+      "index": 11,
+      "category": "曲线与气泡酒杯",
+      "nameZh": "香槟笛形杯",
+      "nameEn": "Champagne Flute",
+      "nameJa": "シャンパンフルート",
+      "alias": null,
+      "capacity": "150–210 ml",
+      "description": "修长而收窄的杯身有助于减缓气泡消散，同时展现气泡不断上升的视觉效果。",
+      "representativeDrinksText": "法式75、含羞草",
+      "representativeCocktailIds": [
+        "french-75",
+        "mimosa"
+      ],
+      "image": "/kb/glassware/champagne-flute.webp"
+    },
+    {
+      "id": "snifter",
+      "no": "#12",
+      "index": 12,
+      "category": "曲线与气泡酒杯",
+      "nameZh": "白兰地杯",
+      "nameEn": "Snifter",
+      "nameJa": "ブランデーグラス",
+      "alias": null,
+      "capacity": "240–480 ml",
+      "description": "圆润的杯腹与收拢的杯口，有助于汇聚酒液的香气，适合突出芳香表现的酒款。",
+      "representativeDrinksText": "白兰地、部分经典芳香型鸡尾酒",
+      "representativeCocktailIds": [
+        "alexander",
+        "sidecar"
+      ],
+      "image": "/kb/glassware/snifter.webp"
+    },
+    {
+      "id": "copper-mug",
+      "no": "#13",
+      "index": 13,
+      "category": "特殊器皿",
+      "nameZh": "莫斯科骡子铜杯",
+      "nameEn": "Copper Mug",
+      "nameJa": "銅製マグカップ",
+      "alias": null,
+      "capacity": "350–470 ml",
+      "description": "金属质感与带柄造型构成了独特的视觉语言，也是莫斯科骡子最具代表性的盛装器皿。",
+      "representativeDrinksText": "莫斯科骡子",
+      "representativeCocktailIds": [
+        "moscow-mule"
+      ],
+      "image": "/kb/glassware/copper-mug.webp"
+    },
+    {
+      "id": "julep-cup",
+      "no": "#14",
+      "index": 14,
+      "category": "特殊器皿",
+      "nameZh": "朱莉普杯",
+      "nameEn": "Julep Cup",
+      "nameJa": "ジュレップカップ",
+      "alias": null,
+      "capacity": "300–360 ml",
+      "description": "经典的金属杯身通常与碎冰搭配，冰冷的表面与简洁的轮廓共同形成独特的饮用体验。",
+      "representativeDrinksText": "薄荷朱莉普",
+      "representativeCocktailIds": [
+        "mint-julep"
+      ],
+      "image": "/kb/glassware/julep-cup.webp"
+    },
+    {
+      "id": "tiki-mug",
+      "no": "#15",
+      "index": 15,
+      "category": "特殊器皿",
+      "nameZh": "提基杯",
+      "nameEn": "Tiki Mug",
+      "nameJa": "ティキマグ",
+      "alias": null,
+      "capacity": "350–500 ml",
+      "description": "富有雕塑感的陶瓷器皿，是二十世纪复古热带酒吧文化中极具代表性的视觉元素。",
+      "representativeDrinksText": "迈泰及各类提基鸡尾酒",
+      "representativeCocktailIds": [
+        "mai-tai"
+      ],
+      "image": "/kb/glassware/tiki-mug.webp"
+    },
+    {
+      "id": "irish-coffee-glass",
+      "no": "#16",
+      "index": 16,
+      "category": "特殊器皿",
+      "nameZh": "爱尔兰咖啡杯",
+      "nameEn": "Irish Coffee Glass",
+      "nameJa": "アイリッシュコーヒーグラス",
+      "alias": null,
+      "capacity": "240–300 ml",
+      "description": "带有把手的透明杯身，既便于握持，也能够展示咖啡、酒液与奶油之间的层次。",
+      "representativeDrinksText": "爱尔兰咖啡",
+      "representativeCocktailIds": [
+        "irish-coffee"
+      ],
+      "image": "/kb/glassware/irish-coffee-glass.webp"
+    },
+    {
+      "id": "shot-glass",
+      "no": "#17",
+      "index": 17,
+      "category": "烈酒杯",
+      "nameZh": "烈酒杯",
+      "nameEn": "Shot Glass",
+      "nameJa": "ショットグラス",
+      "alias": "一口杯",
+      "capacity": "30–60 ml",
+      "description": "小巧的杯身与厚实的杯底，适用于小份烈酒及分层鸡尾酒，也能呈现不同酒液之间的色彩变化。",
+      "representativeDrinksText": "B-52、Kamikaze Shot",
+      "representativeCocktailIds": [
+        "b-52",
+        "kamikaze"
+      ],
+      "image": "/kb/glassware/shot-glass.webp"
+    },
+    {
+      "id": "double-old-fashioned",
+      "no": "#18",
+      "index": 18,
+      "category": "直身与矮身杯",
+      "nameZh": "双份古典杯",
+      "nameEn": "Double Old Fashioned",
+      "nameJa": "ダブルオールドファッションドグラス",
+      "alias": null,
+      "capacity": "300–420 ml",
+      "description": "宽大的杯身为大块冰和酒液留出充足空间，适合用来盛放加冰饮用的鸡尾酒。",
+      "representativeDrinksText": "古典、内格罗尼",
+      "representativeCocktailIds": [
+        "old-fashioned",
+        "negroni"
+      ],
+      "image": "/kb/glassware/double-old-fashioned.webp"
+    },
+    {
+      "id": "glencairn-glass",
+      "no": "#19",
+      "index": 19,
+      "category": "闻香杯",
+      "nameZh": "格兰凯恩闻香杯",
+      "nameEn": "Glencairn Glass",
+      "nameJa": "グレンケアングラス",
+      "alias": null,
+      "capacity": "175–190 ml",
+      "description": "饱满的杯腹为酒液留出舒展的空间，向内收拢的杯口便于闻香，适合纯饮威士忌。",
+      "representativeDrinksText": "纯饮威士忌",
+      "representativeCocktailIds": [],
+      "image": "/kb/glassware/glencairn-glass.webp"
+    },
+    {
+      "id": "copita-glass",
+      "no": "#20",
+      "index": 20,
+      "category": "高脚酒杯",
+      "nameZh": "雪莉杯",
+      "nameEn": "Copita Glass",
+      "nameJa": "コピタグラス",
+      "alias": null,
+      "capacity": "120–160 ml",
+      "description": "细长的杯脚托起郁金香形的杯身。轻握杯脚，便可将杯口凑近鼻尖，细闻雪莉酒的香气。",
+      "representativeDrinksText": "菲诺、阿蒙蒂亚多雪莉酒",
+      "representativeCocktailIds": [],
+      "image": "/kb/glassware/copita-glass.webp"
+    },
+    {
+      "id": "cordial-glass",
+      "no": "#21",
+      "index": 21,
+      "category": "高脚酒杯",
+      "nameZh": "利口酒杯",
+      "nameEn": "Cordial Glass",
+      "nameJa": "コーディアルグラス",
+      "alias": null,
+      "capacity": "60–90 ml",
+      "description": "小巧的杯身配以纤细的高脚，适合在餐后盛放少量利口酒，慢慢品尝。",
+      "representativeDrinksText": "柠檬利口酒、杏仁利口酒",
+      "representativeCocktailIds": [],
+      "image": "/kb/glassware/cordial-glass.webp"
+    }
+  ]
+}

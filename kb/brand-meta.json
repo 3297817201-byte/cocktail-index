@@ -1,0 +1,19 @@
+{
+  "wordmarkSvg": "/kb/brand-wordmark.svg",
+  "fontName": "KyivRegion-Regular",
+  "fontSizePt": 44.4482,
+  "trackingEm": 0.39,
+  "color": "#1f2937",
+  "viewBox": "-8.00 -830.00 11547.90 1220.00",
+  "width": 509.73,
+  "height": 50.67,
+  "navWordmark": {
+    "text": "cocktail index",
+    "fontFamily": "Zen Kaku Gothic New",
+    "desktopSizePx": 19,
+    "desktopTrackingEm": 0.39,
+    "mobileSizePx": 15,
+    "mobileTrackingEm": 0.24,
+    "color": "#5d5c5c"
+  }
+}
