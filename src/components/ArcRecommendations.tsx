@@ -96,20 +96,26 @@ export function ArcRecommendations({
     active: boolean;
     pointerId: number;
     startX: number;
+    startY: number;
     startPos: number;
     lastX: number;
     lastTime: number;
     velocity: number;
     moved: boolean;
+    axisLock: 'none' | 'x' | 'y';
+    captured: boolean;
   }>({
     active: false,
     pointerId: -1,
     startX: 0,
+    startY: 0,
     startPos: 0,
     lastX: 0,
     lastTime: 0,
     velocity: 0,
     moved: false,
+    axisLock: 'none',
+    captured: false,
   });
 
   const { title, pool, isDerivativeSeries } = useMemo(() => {
@@ -254,33 +260,76 @@ export function ArcRecommendations({
     [animateToPos],
   );
 
-  const spreadScale = clamp(stageWidth / 1440, 0.88, 1.18);
+  const isMobileStage = stageWidth <= 900;
+  const cardScale = isMobileStage ? clamp(stageWidth / 610, 0.56, 0.86) : 1;
+  const spreadScale = isMobileStage ? cardScale : clamp(stageWidth / 1440, 0.88, 1.18);
   const dragPitch = 276 * spreadScale;
+  const mobileStageHeight = isMobileStage
+    ? Math.round(BASE_CARD_H * cardScale + 44 * cardScale + 18)
+    : undefined;
+  const mobileCardTop = isMobileStage
+    ? Math.round(-BASE_CARD_H * (1 - cardScale) * 0.5 + 8)
+    : undefined;
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopAnim();
-    e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       active: true,
       pointerId: e.pointerId,
       startX: e.clientX,
+      startY: e.clientY,
       startPos: posRef.current,
       lastX: e.clientX,
       lastTime: performance.now(),
       velocity: 0,
       moved: false,
+      axisLock: 'none',
+      captured: false,
     };
-    setIsDragging(true);
+    if (!isMobileStage) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current.captured = true;
+      } catch {
+        // Ignore
+      }
+      setIsDragging(true);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    if (d.axisLock === 'none' && (Math.abs(dx) >= 6 || Math.abs(dy) >= 6)) {
+      if (Math.abs(dx) >= Math.abs(dy) * 1.05) {
+        d.axisLock = 'x';
+        if (!d.captured) {
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            d.captured = true;
+          } catch {
+            // Ignore
+          }
+        }
+        setIsDragging(true);
+      } else {
+        d.axisLock = 'y';
+        d.active = false;
+        setIsDragging(false);
+        return;
+      }
+    }
+
+    if (d.axisLock === 'y') return;
     if (Math.abs(dx) >= 6) {
       d.moved = true;
     }
+    if (!d.moved && isMobileStage) return;
+
     const now = performance.now();
     const dt = Math.max(1, now - d.lastTime);
     const instVel = -(e.clientX - d.lastX) / dragPitch / (dt / 1000);
@@ -295,10 +344,18 @@ export function ArcRecommendations({
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
     const wasMoved = d.moved;
+    const wasCaptured = d.captured;
     d.active = false;
+    d.captured = false;
     setIsDragging(false);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (wasCaptured) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore
+      }
     }
 
     if (wasMoved) {
@@ -306,6 +363,8 @@ export function ArcRecommendations({
       animateToPos(posRef.current + momentum);
       return;
     }
+
+    if (e.type === 'pointercancel') return;
 
     const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
     if (target?.closest('.arc-arrow')) return;
@@ -379,6 +438,7 @@ export function ArcRecommendations({
         ref={stageRef}
         className={`arc-stage${isDragging ? ' is-dragging' : ''}`}
         data-arc-pos={arcPos.toFixed(3)}
+        style={mobileStageHeight ? { height: `${mobileStageHeight}px` } : undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
@@ -391,6 +451,8 @@ export function ArcRecommendations({
         {visibleSlots.map(({ k, u, item }) => {
           const { dx, dy, scale, rotate, opacity, zIndex } = evalArcSlot(u, spreadScale);
           const isCenter = Math.abs(u) <= 0.38;
+          const finalDy = dy * cardScale;
+          const finalScale = scale * cardScale;
 
           return (
             <article
@@ -400,11 +462,12 @@ export function ArcRecommendations({
               data-arc-k={k}
               data-arc-u={u.toFixed(2)}
               data-arc-rotate={rotate.toFixed(2)}
-              data-arc-scale={scale.toFixed(3)}
+              data-arc-scale={finalScale.toFixed(3)}
               style={{
                 width: `${BASE_CARD_W}px`,
                 height: `${BASE_CARD_H}px`,
-                transform: `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`,
+                top: mobileCardTop !== undefined ? `${mobileCardTop}px` : undefined,
+                transform: `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${finalDy.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${finalScale.toFixed(4)})`,
                 opacity: opacity.toFixed(3),
                 zIndex,
               }}
@@ -443,37 +506,6 @@ export function ArcRecommendations({
         >
           <ChevronRight size={16} strokeWidth={1.5} />
         </button>
-      </div>
-
-      {/* Mobile-only smooth horizontal snap strip (hidden on desktop >=901px) */}
-      <div className="arc-mobile-rail" role="list" aria-label={`${title}，左右滑动浏览`}>
-        {pool.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="listitem"
-            className="arc-mobile-card"
-            data-arc-mobile-id={item.id}
-            onClick={(e) => {
-              setExpandOriginFromElement(item.id, e.currentTarget);
-              onSelectCocktail(item.id);
-            }}
-          >
-            <div className="arc-mobile-card__media">
-              <img
-                src={item.thumb}
-                alt={`${item.nameZh} ${item.nameEn}`}
-                className="arc-mobile-card__img"
-                decoding="async"
-                draggable={false}
-              />
-            </div>
-            <div className="arc-mobile-card__meta">
-              <div className="arc-mobile-card__zh">{item.nameZh}</div>
-              <div className="arc-mobile-card__en">{item.nameEn}</div>
-            </div>
-          </button>
-        ))}
       </div>
     </section>
   );

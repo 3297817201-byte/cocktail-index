@@ -56,7 +56,20 @@ export function CocktailDetailPage({
   const bookParallaxRef = useRef<HTMLDivElement>(null);
   const arcBlockRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const swipeStartRef = useRef<{ x: number; y: number; maxDist: number } | null>(null);
+  const recipeLayerRef = useRef<HTMLDivElement>(null);
+  const tearZipRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    maxDist: number;
+    mode: 'undecided' | 'horizontal' | 'vertical';
+    startFace: TearState;
+    dragSpan: number;
+    lastProgress: number;
+    captured: boolean;
+  } | null>(null);
+  const dragSettleTimerRef = useRef<number | null>(null);
   const suppressNextClickRef = useRef(false);
   const suppressResetTimerRef = useRef<number | null>(null);
   const tearTimerRef = useRef<number | null>(null);
@@ -68,6 +81,27 @@ export function CocktailDetailPage({
     if (tearTimerRef.current !== null) {
       window.clearTimeout(tearTimerRef.current);
       tearTimerRef.current = null;
+    }
+  }, []);
+
+  const clearDragStyles = useCallback(() => {
+    if (dragSettleTimerRef.current !== null) {
+      window.clearTimeout(dragSettleTimerRef.current);
+      dragSettleTimerRef.current = null;
+    }
+    const layer = recipeLayerRef.current;
+    if (layer) {
+      layer.classList.remove('is-dragging-tear');
+      layer.style.transition = '';
+      layer.style.transform = '';
+      layer.style.opacity = '';
+      layer.style.boxShadow = '';
+    }
+    const zip = tearZipRef.current;
+    if (zip) {
+      zip.style.transition = '';
+      zip.style.transform = '';
+      zip.style.opacity = '';
     }
   }, []);
 
@@ -90,6 +124,7 @@ export function CocktailDetailPage({
   // Reset to Recipe face when switching to another cocktail
   useEffect(() => {
     clearTearTimer();
+    clearDragStyles();
     clearSuppressTimer();
     suppressNextClickRef.current = false;
     swipeStartRef.current = null;
@@ -98,10 +133,11 @@ export function CocktailDetailPage({
     setIsArcFocused(false);
     return () => {
       clearTearTimer();
+      clearDragStyles();
       clearSuppressTimer();
       cancelSmoothScroll();
     };
-  }, [cocktailId, clearTearTimer, clearSuppressTimer]);
+  }, [cocktailId, clearTearTimer, clearDragStyles, clearSuppressTimer]);
 
   // Continuous symmetric scroll parallax between Book Card <-> Variations Arc
   useEffect(() => {
@@ -238,30 +274,32 @@ export function CocktailDetailPage({
   }, [cocktail?.id]);
 
   const triggerTearOff = useCallback(() => {
+    clearDragStyles();
     setTearState((prev) => {
       if (prev === 'story' || prev === 'tearing') return prev;
       clearTearTimer();
-      if (prefersReducedMotion() || window.innerWidth <= 900) return 'story';
+      if (prefersReducedMotion()) return 'story';
       tearTimerRef.current = window.setTimeout(() => {
         setTearState('story');
         tearTimerRef.current = null;
       }, TEAR_OFF_MS);
       return 'tearing';
     });
-  }, [clearTearTimer]);
+  }, [clearTearTimer, clearDragStyles]);
 
   const triggerReattach = useCallback(() => {
+    clearDragStyles();
     setTearState((prev) => {
       if (prev === 'recipe' || prev === 'reattaching') return prev;
       clearTearTimer();
-      if (prefersReducedMotion() || window.innerWidth <= 900) return 'recipe';
+      if (prefersReducedMotion()) return 'recipe';
       tearTimerRef.current = window.setTimeout(() => {
         setTearState('recipe');
         tearTimerRef.current = null;
       }, REATTACH_MS);
       return 'reattaching';
     });
-  }, [clearTearTimer]);
+  }, [clearTearTimer, clearDragStyles]);
 
   const toggleTear = useCallback(() => {
     if (tearState === 'recipe' || tearState === 'reattaching') {
@@ -292,60 +330,231 @@ export function CocktailDetailPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [triggerTearOff, triggerReattach]);
 
-  const handleRightPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    if (target.closest('button, a')) return;
-    swipeStartRef.current = { x: e.clientX, y: e.clientY, maxDist: 0 };
-  }, []);
+  const handleRightPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const target = e.target as HTMLElement;
+      if (target.closest('button, a')) return;
+      if (tearState === 'tearing' || tearState === 'reattaching') return;
+
+      clearDragStyles();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const dragSpan = clamp(rect.width * 0.65, 96, 260);
+      swipeStartRef.current = {
+        pointerId: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        maxDist: 0,
+        mode: 'undecided',
+        startFace: tearState,
+        dragSpan,
+        lastProgress: 0,
+        captured: false,
+      };
+    },
+    [tearState, clearDragStyles],
+  );
 
   const handleRightPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       const start = swipeStartRef.current;
-      if (!start) return;
-      const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      if (!start || start.pointerId !== e.pointerId) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      const dist = Math.hypot(dx, dy);
       if (dist > start.maxDist) {
         start.maxDist = dist;
       }
-      if (start.maxDist > 10) {
+      if (start.maxDist > 8) {
         armSuppressNextClick();
+      }
+
+      if (start.mode === 'undecided' && dist >= 8) {
+        if (Math.abs(dx) >= Math.abs(dy) * 1.1) {
+          start.mode = 'horizontal';
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            start.captured = true;
+          } catch {
+            // Ignore capture errors on synthetic events
+          }
+        } else if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+          start.mode = 'vertical';
+          return;
+        }
+      }
+
+      if (start.mode !== 'horizontal' || prefersReducedMotion()) return;
+
+      const layer = recipeLayerRef.current;
+      const zip = tearZipRef.current;
+      if (!layer) return;
+
+      if (start.startFace === 'recipe') {
+        if (dx > 0) {
+          const p = clamp(dx / start.dragSpan, 0, 1);
+          start.lastProgress = p;
+          const tx = p * 124;
+          const ty = p * 88;
+          const rot = p * 9.5;
+          const opacity = 1 - p * 0.48;
+          layer.classList.add('is-dragging-tear');
+          layer.style.transition = 'none';
+          layer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          layer.style.opacity = opacity.toFixed(3);
+          layer.style.boxShadow = `-${(p * 14).toFixed(1)}px ${(p * 18).toFixed(1)}px ${(p * 32).toFixed(1)}px rgba(31, 41, 55, ${(p * 0.12).toFixed(3)})`;
+          if (zip) {
+            zip.style.transition = 'none';
+            zip.style.transform = `scaleY(${clamp(p * 1.7, 0, 1).toFixed(3)})`;
+            zip.style.opacity = clamp(p * 1.4, 0, 0.88).toFixed(3);
+          }
+        } else {
+          start.lastProgress = 0;
+          layer.classList.remove('is-dragging-tear');
+          layer.style.transform = '';
+          layer.style.opacity = '';
+          layer.style.boxShadow = '';
+          if (zip) {
+            zip.style.transform = '';
+            zip.style.opacity = '';
+          }
+        }
+      } else if (start.startFace === 'story') {
+        if (dx < 0) {
+          const p = clamp(-dx / start.dragSpan, 0, 1);
+          start.lastProgress = p;
+          const tx = (1 - p) * 140;
+          const ty = (1 - p) * 102;
+          const rot = (1 - p) * 10;
+          const opacity = clamp(p * 1.15, 0, 1);
+          layer.classList.add('is-dragging-tear');
+          layer.style.transition = 'none';
+          layer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          layer.style.opacity = opacity.toFixed(3);
+          layer.style.boxShadow = `-${((1 - p) * 12).toFixed(1)}px ${((1 - p) * 16).toFixed(1)}px ${((1 - p) * 28).toFixed(1)}px rgba(31, 41, 55, ${((1 - p) * 0.1).toFixed(3)})`;
+        } else {
+          start.lastProgress = 0;
+          layer.classList.remove('is-dragging-tear');
+          layer.style.transform = '';
+          layer.style.opacity = '';
+          layer.style.boxShadow = '';
+        }
       }
     },
     [armSuppressNextClick],
   );
 
-  const handleRightPointerUp = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
+  const settleFromLiveDrag = useCallback(
+    (targetFace: 'recipe' | 'story', commit: boolean) => {
+      const layer = recipeLayerRef.current;
+      const zip = tearZipRef.current;
+      if (!layer) {
+        clearDragStyles();
+        if (commit) setTearState(targetFace);
+        return;
+      }
+
+      if (zip) {
+        zip.style.transition = 'opacity 180ms ease';
+        zip.style.opacity = '0';
+      }
+
+      const durationMs = commit ? 300 : 220;
+      layer.style.transition = `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${durationMs}ms ease, box-shadow ${durationMs}ms ease`;
+
+      if (targetFace === 'story') {
+        layer.style.transform = 'translate3d(172px, 148px, 0) rotate(12deg)';
+        layer.style.opacity = '0';
+        layer.style.boxShadow = '-16px 24px 38px rgba(31, 41, 55, 0)';
+      } else {
+        layer.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+        layer.style.opacity = '1';
+        layer.style.boxShadow = '0 0 0 rgba(31, 41, 55, 0)';
+      }
+
+      dragSettleTimerRef.current = window.setTimeout(() => {
+        dragSettleTimerRef.current = null;
+        if (commit) {
+          setTearState(targetFace);
+        }
+        clearDragStyles();
+      }, durationMs + 16);
+    },
+    [clearDragStyles],
+  );
+
+  const finishRightPointer = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
       const start = swipeStartRef.current;
-      if (!start) return;
+      if (!start || start.pointerId !== e.pointerId) return;
+      swipeStartRef.current = null;
+
+      if (start.captured) {
+        try {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       const dist = Math.hypot(dx, dy);
       const maxDist = Math.max(start.maxDist, dist);
-      swipeStartRef.current = null;
 
-      const triggeredTear = dx >= 34 || (dx >= 20 && dy >= 24);
-      const triggeredLeft = dx <= -34;
+      const thresholdPx = window.innerWidth <= 900 ? 28 : 34;
+      const triggeredTear = !cancelled && (dx >= thresholdPx || (dx >= 20 && dy >= 24) || start.lastProgress >= 0.24);
+      const triggeredLeft = !cancelled && (dx <= -thresholdPx || (start.startFace === 'story' && start.lastProgress >= 0.24));
 
-      if (maxDist > 10 || triggeredTear || triggeredLeft) {
+      if (maxDist > 8 || triggeredTear || triggeredLeft) {
         armSuppressNextClick();
       }
 
+      if (start.mode === 'horizontal' && start.lastProgress > 0.02 && !prefersReducedMotion()) {
+        if (start.startFace === 'recipe') {
+          if (triggeredTear) {
+            settleFromLiveDrag('story', true);
+          } else {
+            settleFromLiveDrag('recipe', false);
+          }
+        } else if (start.startFace === 'story') {
+          if (triggeredLeft) {
+            settleFromLiveDrag('recipe', true);
+          } else {
+            settleFromLiveDrag('story', false);
+          }
+        }
+        return;
+      }
+
+      clearDragStyles();
+      if (cancelled) return;
+
       if (triggeredTear) {
-        if (tearState === 'recipe') triggerTearOff();
+        if (start.startFace === 'recipe') triggerTearOff();
       } else if (triggeredLeft) {
-        if (tearState === 'story') triggerReattach();
-        else if (tearState === 'recipe') triggerTearOff();
+        if (start.startFace === 'story') triggerReattach();
+        else if (start.startFace === 'recipe') triggerTearOff();
       }
     },
-    [tearState, triggerTearOff, triggerReattach, armSuppressNextClick],
+    [armSuppressNextClick, clearDragStyles, settleFromLiveDrag, triggerTearOff, triggerReattach],
   );
 
-  const handleRightPointerCancel = useCallback(() => {
-    if (swipeStartRef.current && swipeStartRef.current.maxDist > 10) {
-      armSuppressNextClick();
-    }
-    swipeStartRef.current = null;
-  }, [armSuppressNextClick]);
+  const handleRightPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      finishRightPointer(e, false);
+    },
+    [finishRightPointer],
+  );
+
+  const handleRightPointerCancel = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      finishRightPointer(e, true);
+    },
+    [finishRightPointer],
+  );
 
   const handleRightClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -354,7 +563,6 @@ export function CocktailDetailPage({
         clearSuppressTimer();
         return;
       }
-      if (window.innerWidth <= 900) return;
       const target = e.target as HTMLElement;
       if (target.closest('button, a')) return;
       toggleTear();
@@ -415,6 +623,7 @@ export function CocktailDetailPage({
       data-tear-state={tearState}
     >
       <div
+        ref={tearZipRef}
         className={`book-tear-zip${tearState === 'tearing' ? ' is-ripping' : ''}`}
         aria-hidden="true"
       />
@@ -438,6 +647,7 @@ export function CocktailDetailPage({
       </div>
 
       <div
+        ref={recipeLayerRef}
         className={`book-layer book-layer--recipe is-state-${tearState}`}
         aria-hidden={tearState === 'story'}
       >
@@ -530,30 +740,6 @@ export function CocktailDetailPage({
         </div>
       </div>
 
-      {/* Mobile-only clear Recipe / Story segmented toggle bar (hidden on desktop >=901px) */}
-      <div className="book-mobile-tabs" role="tablist" aria-label="切换酒卡配方与故事">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!isStoryActive}
-          className={`book-mobile-tab${!isStoryActive ? ' is-active' : ''}`}
-          data-mobile-book-tab="recipe"
-          onClick={triggerReattach}
-        >
-          配方与风味
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isStoryActive}
-          className={`book-mobile-tab${isStoryActive ? ' is-active' : ''}`}
-          data-mobile-book-tab="story"
-          onClick={triggerTearOff}
-        >
-          酒款故事
-        </button>
-      </div>
-
       {/* Original minimalist 2-dot page indicator (• •) */}
       <div className="book-dots book-dots--floating" role="tablist" aria-label="切换配方与故事页">
         <button
@@ -586,7 +772,12 @@ export function CocktailDetailPage({
             ← {backTarget.label}
           </button>
           <span className="detail-flip-hint">
-            {isStoryActive ? '点击贴回配方 · 或按 ← / →' : '沿虚线撕开故事 · 或按 ← / →'}
+            <span className="detail-flip-hint__desktop">
+              {isStoryActive ? '点击贴回配方 · 或按 ← / →' : '沿虚线撕开故事 · 或按 ← / →'}
+            </span>
+            <span className="detail-flip-hint__mobile">
+              {isStoryActive ? '轻滑或点击右页贴回配方' : '向右轻滑或点击右页撕开故事'}
+            </span>
           </span>
         </div>
 
