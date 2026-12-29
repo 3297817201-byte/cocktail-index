@@ -417,6 +417,157 @@
   color: var(--ink-secondary);
 }
 
+/* Mobile-only secondary button next to CTA (hidden on desktop >=901px) */
+.daily-inspire-pill {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .daily-main {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: calc(var(--header-height) + 12px);
+    padding-bottom: 36px;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+
+  .daily-header {
+    gap: 4px;
+  }
+
+  .daily-title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .daily-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .daily-card {
+    grid-column: auto;
+    min-height: 0;
+    padding: 20px 16px 18px;
+  }
+
+  .daily-card__zh {
+    font-size: 21px;
+    line-height: 28px;
+  }
+
+  .daily-card__en {
+    font-size: 13px;
+  }
+
+  .daily-card__media {
+    padding-top: 12px;
+  }
+
+  .daily-card__img {
+    width: min(216px, 58vw);
+  }
+
+  .daily-editorial {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .daily-tasting {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 26px;
+    max-width: none;
+  }
+
+  .daily-divider {
+    margin: 20px 0 16px;
+  }
+
+  .daily-specs {
+    column-gap: 12px;
+  }
+
+  .daily-spec__value {
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .daily-flavor {
+    margin-top: 20px;
+  }
+
+  .daily-flavor__matrix {
+    max-width: 100%;
+  }
+
+  .daily-flavor__row {
+    column-gap: 16px;
+  }
+
+  .daily-cta-row {
+    width: 100%;
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .daily-open-btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    justify-content: center;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .daily-inspire-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-family: var(--font-zh);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .daily-footer {
+    margin-top: 4px;
+    padding-top: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .daily-day-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .daily-ctrl-btn {
+    min-height: 44px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .daily-ctrl-btn--inspire {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .daily-breathe,
   .daily-card,

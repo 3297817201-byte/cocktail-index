@@ -213,7 +213,7 @@ export function HeroShowcase({
   const [entered, setEntered] = useState<boolean>(() => prefersReducedMotion());
   const [viewport, setViewport] = useState<{ w: number; h: number }>(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
-    h: typeof window !== 'undefined' ? Math.max(window.innerHeight, 680) : 900,
+    h: typeof window !== 'undefined' ? Math.max(window.innerHeight, 600) : 900,
   }));
 
   const cupElRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -224,7 +224,8 @@ export function HeroShowcase({
     const updateSize = () => {
       const el = heroRef?.current;
       const w = el ? el.clientWidth : window.innerWidth;
-      const h = el ? el.clientHeight : Math.max(window.innerHeight, 680);
+      const minH = w <= 900 ? 580 : 680;
+      const h = el ? el.clientHeight : Math.max(window.innerHeight, minH);
       if (w > 0 && h > 0) {
         scaleRef.current = Math.min(w / 1440, h / 900);
         setViewport((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
@@ -305,6 +306,7 @@ export function HeroShowcase({
     };
 
     const onMouseMove = (e: MouseEvent) => {
+      if (window.innerWidth <= 900) return;
       if (window.scrollY > 180) return;
       const w = window.innerWidth || 1440;
       const h = window.innerHeight || 900;
@@ -330,8 +332,58 @@ export function HeroShowcase({
     };
   }, []);
 
+  const isMobile = viewport.w <= 900;
+
   const layoutItems = useMemo(() => {
     const { w: W, h: H } = viewport;
+
+    if (W <= 900) {
+      // Mobile portrait calibrated 5-cup composition:
+      // Top 2 cups (mojito left, aperol-spritz right) & Bottom 3 cups (negroni, whiskey-sour, clover-club)
+      // Strict central white breathing corridor (y ≈ 0.34H..0.60H) for wordmark, search bar & 4 links (0 overlap).
+      const mobileSpecs: Record<
+        string,
+        { ax: number; ay: number; wRatio: number; hRatio: number; hitRatio: number }
+      > = {
+        mojito: { ax: 0.14, ay: 0.135, wRatio: 0.42, hRatio: 0.23, hitRatio: 0.82 },
+        'aperol-spritz': { ax: 0.9, ay: 0.205, wRatio: 0.45, hRatio: 0.24, hitRatio: 0.82 },
+        negroni: { ax: 0.08, ay: 0.745, wRatio: 0.43, hRatio: 0.235, hitRatio: 0.82 },
+        'whiskey-sour': { ax: 0.48, ay: 0.77, wRatio: 0.33, hRatio: 0.185, hitRatio: 0.84 },
+        'clover-club': { ax: 0.91, ay: 0.755, wRatio: 0.41, hRatio: 0.225, hitRatio: 0.82 },
+      };
+
+      return FLATLAY_CUPS.map((cup) => {
+        const m = mobileSpecs[cup.id] ?? {
+          ax: 0.5,
+          ay: 0.5,
+          wRatio: 0.36,
+          hRatio: 0.2,
+          hitRatio: 0.8,
+        };
+        const width = Math.min(W * m.wRatio, H * m.hRatio);
+        const height = width;
+        const scale = width / cup.srcSize;
+        const anchor = { x: W * m.ax, y: H * m.ay };
+        const left = anchor.x - cup.sourceX * scale;
+        const top = anchor.y - cup.sourceY * scale;
+        const originX = (cup.sourceX / cup.srcSize) * 100;
+        const originY = (cup.sourceY / cup.srcSize) * 100;
+        const tooltip = cup.getTooltipPos(W, H, anchor.x, anchor.y, width);
+
+        return {
+          cup: { ...cup, hitDiameterRatio: m.hitRatio },
+          width,
+          height,
+          left,
+          top,
+          anchor,
+          originX,
+          originY,
+          tooltip,
+        };
+      });
+    }
+
     const s = Math.min(W / 1440, H / 900);
 
     return FLATLAY_CUPS.map((cup) => {
@@ -361,8 +413,8 @@ export function HeroShowcase({
   }, [viewport]);
 
   const activeItem = useMemo(
-    () => layoutItems.find((item) => item.cup.id === hoveredId) ?? null,
-    [layoutItems, hoveredId],
+    () => (isMobile ? null : layoutItems.find((item) => item.cup.id === hoveredId) ?? null),
+    [isMobile, layoutItems, hoveredId],
   );
 
   return (

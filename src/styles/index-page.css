@@ -448,6 +448,225 @@
   user-select: none;
 }
 
+/* Mobile-only filter bar (hidden on desktop >=901px) */
+.pantry-mobile-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .index-main {
+    padding-top: calc(var(--header-height) + 12px);
+    padding-bottom: 56px;
+  }
+
+  .pantry-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pantry-mobile-toggle {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-panel);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-zh);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .pantry-mobile-toggle.is-open,
+  .pantry-mobile-toggle.has-active {
+    background: var(--bg-canvas);
+    border-color: var(--border-strong);
+  }
+
+  .pantry-mobile-toggle__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pantry-mobile-badge {
+    font-size: 11px;
+    line-height: 16px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-hover);
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .pantry-mobile-toggle__state {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .pantry-mobile-clear {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--ink-secondary);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-panel);
+    font-family: var(--font-zh);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .pantry-panel {
+    display: none;
+    padding: 14px 12px 16px;
+    margin-bottom: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+  }
+
+  .pantry-panel.is-mobile-open {
+    display: block;
+  }
+
+  .pantry-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .pantry-cat-card {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pantry-cat-label {
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  .pantry-items {
+    gap: 6px;
+  }
+
+  .pantry-item {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-color: var(--border-subtle);
+    background: var(--bg-canvas);
+    font-size: 13px;
+  }
+
+  .pantry-item.is-selected {
+    background: var(--ink-primary);
+    color: var(--bg-canvas);
+    border-color: var(--ink-primary);
+  }
+
+  .pantry-item.is-disabled,
+  .pantry-item:disabled {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .pantry-expand-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .pantry-more-row {
+    margin-top: 14px;
+  }
+
+  .pantry-more-btn {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+
+  .index-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 14px;
+    margin-bottom: 18px;
+  }
+
+  .index-toolbar__left {
+    gap: 10px;
+  }
+
+  .index-count-title {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .index-chip {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+
+  .index-mode-tabs {
+    width: 100%;
+    gap: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .index-mode-tab {
+    min-height: 44px;
+    padding: 10px 2px;
+    font-size: 14px;
+  }
+
+  .index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+
+  .index-card__meta {
+    padding-top: 10px;
+    gap: 2px;
+  }
+
+  .index-card__zh {
+    font-size: 14px;
+    line-height: 20px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .index-card__en {
+    font-size: 12px;
+    line-height: 16px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .index-expand-cue {
+    margin-top: 32px;
+  }
+
+  .index-expand-btn {
+    min-width: 48px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .index-card--reveal,
   .index-grid--breathe {

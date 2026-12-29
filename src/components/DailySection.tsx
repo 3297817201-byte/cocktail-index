@@ -378,6 +378,14 @@ export function DailySection({ cocktails, onNavigate }: DailySectionProps) {
               <span>打开今日酒卡</span>
               <span className="daily-open-btn__arrow" aria-hidden="true">→</span>
             </button>
+            <button
+              type="button"
+              className="daily-inspire-pill"
+              data-daily-action="random-inspire-mobile"
+              onClick={handleRandomInspiration}
+            >
+              换一杯灵感
+            </button>
           </div>
         </div>
       </div>

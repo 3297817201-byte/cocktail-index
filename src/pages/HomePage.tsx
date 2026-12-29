@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { buildBaseSpiritGroups } from '../lib/kb';
 import {
   cancelSmoothScroll,
@@ -63,6 +64,9 @@ export function HomePage({
   const [panelMode, setPanelMode] = useState<SearchPanelMode>('closed');
   const [isDocked, setIsDocked] = useState(false);
   const [isBrandVisible, setIsBrandVisible] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const homeHeaderRef = useRef<HTMLElement>(null);
 
   const heroSectionRef = useRef<HTMLElement>(null);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
@@ -86,6 +90,32 @@ export function HomePage({
   useEffect(() => {
     panelModeRef.current = panelMode;
   }, [panelMode]);
+
+  useEffect(() => {
+    if (!isBrandVisible && mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }, [isBrandVisible, mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onOutside = (e: MouseEvent | TouchEvent) => {
+      if (homeHeaderRef.current && !homeHeaderRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('touchstart', onOutside, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('touchstart', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileMenuOpen]);
 
   // Synchronous two-stage zero-overlap scroll geometry docking smoothly into the CSS Grid center slot
   useEffect(() => {
@@ -394,7 +424,10 @@ export function HomePage({
   return (
     <div className="home-page">
       {/* Unified 3-Column CSS Grid Header (matches SiteHeader column edges 100%) */}
-      <header className={`home-header${isDocked ? ' is-docked' : ''}`}>
+      <header
+        ref={homeHeaderRef}
+        className={`home-header${isDocked ? ' is-docked' : ''}${mobileMenuOpen ? ' is-menu-open' : ''}`}
+      >
         <div className="site-header__inner page-container">
           <button
             ref={homeBrandRef}
@@ -404,10 +437,55 @@ export function HomePage({
             title="返回首页"
             aria-hidden={!isBrandVisible}
             tabIndex={isBrandVisible ? 0 : -1}
-            onClick={scrollToTop}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              scrollToTop();
+            }}
           >
             <BrandWordmark variant="header" />
           </button>
+
+          {/* Mobile-only right action group (Screen 01: 关于我们 only; Screen 02: 首页 + Menu) */}
+          <div className="home-header__mobile-actions">
+            {isBrandVisible ? (
+              <>
+                <button
+                  type="button"
+                  className="site-header__mobile-home"
+                  data-nav-home-mobile="true"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    scrollToTop();
+                  }}
+                >
+                  首页
+                </button>
+                <button
+                  type="button"
+                  className={`site-header__menu-btn${mobileMenuOpen ? ' is-open' : ''}`}
+                  aria-label={mobileMenuOpen ? '关闭导航菜单' : '展开导航菜单'}
+                  aria-expanded={mobileMenuOpen}
+                  onClick={() => {
+                    setPanelMode('closed');
+                    setMobileMenuOpen((v) => !v);
+                  }}
+                >
+                  {mobileMenuOpen ? <X size={19} strokeWidth={1.6} /> : <Menu size={19} strokeWidth={1.6} />}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="site-header__link home-header__mobile-about"
+                onClick={() => {
+                  cancelSmoothScroll();
+                  onNavigate('/about');
+                }}
+              >
+                关于我们
+              </button>
+            )}
+          </div>
 
           {/* Measured CSS Grid center slot for zero-collision docked search bar landing */}
           <div ref={dockSlotRef} className="home-header__search-slot" aria-hidden="true" />
@@ -473,6 +551,59 @@ export function HomePage({
             </button>
           </nav>
         </div>
+
+        {mobileMenuOpen && isBrandVisible && (
+          <nav className="mobile-nav-drawer" aria-label="移动端快捷导航">
+            <button
+              type="button"
+              className="mobile-nav-drawer__link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                cancelSmoothScroll();
+                onNavigate('/daily');
+              }}
+            >
+              <span>每日推荐</span>
+              <span className="mobile-nav-drawer__en">DAILY POUR</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-drawer__link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                cancelSmoothScroll();
+                onNavigate('/index');
+              }}
+            >
+              <span>鸡尾酒图鉴</span>
+              <span className="mobile-nav-drawer__en">1,215 INDEX</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-drawer__link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                cancelSmoothScroll();
+                onNavigate('/glassware');
+              }}
+            >
+              <span>杯型图鉴</span>
+              <span className="mobile-nav-drawer__en">21 GLASSWARE</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-drawer__link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                cancelSmoothScroll();
+                onNavigate('/about');
+              }}
+            >
+              <span>关于我们</span>
+              <span className="mobile-nav-drawer__en">ABOUT</span>
+            </button>
+          </nav>
+        )}
       </header>
 
       {/* Screen 01: A-White-v3 90° Top-Down Five-Cup Pure-White Tabletop */}

@@ -444,6 +444,37 @@ export function ArcRecommendations({
           <ChevronRight size={16} strokeWidth={1.5} />
         </button>
       </div>
+
+      {/* Mobile-only smooth horizontal snap strip (hidden on desktop >=901px) */}
+      <div className="arc-mobile-rail" role="list" aria-label={`${title}，左右滑动浏览`}>
+        {pool.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="listitem"
+            className="arc-mobile-card"
+            data-arc-mobile-id={item.id}
+            onClick={(e) => {
+              setExpandOriginFromElement(item.id, e.currentTarget);
+              onSelectCocktail(item.id);
+            }}
+          >
+            <div className="arc-mobile-card__media">
+              <img
+                src={item.thumb}
+                alt={`${item.nameZh} ${item.nameEn}`}
+                className="arc-mobile-card__img"
+                decoding="async"
+                draggable={false}
+              />
+            </div>
+            <div className="arc-mobile-card__meta">
+              <div className="arc-mobile-card__zh">{item.nameZh}</div>
+              <div className="arc-mobile-card__en">{item.nameEn}</div>
+            </div>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

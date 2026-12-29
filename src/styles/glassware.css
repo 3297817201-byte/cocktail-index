@@ -260,3 +260,104 @@
   line-height: 18px;
   color: var(--ink-muted);
 }
+
+@media (max-width: 900px) {
+  .glassware-main {
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--header-height) + 10px);
+    padding-bottom: 44px;
+  }
+
+  .glassware-back-row {
+    order: 1;
+    width: calc(100% - 32px);
+    max-width: 520px;
+    margin: 0 auto 6px;
+  }
+
+  .glassware-controls {
+    order: 2;
+    width: 100%;
+    max-width: 552px;
+    margin: 0 auto 8px;
+    padding: 0 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .glassware-families {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .glassware-families::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glassware-family-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  .glassware-pager {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .glassware-nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Put 21-glass horizontal pill strip right above the vertical book card on mobile */
+  .glassware-strip {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 14px;
+    padding: 4px 16px;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .glassware-pill {
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .glassware-page .detail-book-stage {
+    order: 4;
+    padding: 4px 16px 16px;
+  }
+
+  .glassware-right-body {
+    padding-top: 8px;
+    padding-bottom: 0;
+    gap: 20px;
+  }
+
+  .glassware-reps__line {
+    font-size: 13px;
+    line-height: 22px;
+  }
+
+  .glassware-disclaimer {
+    order: 5;
+    width: calc(100% - 32px);
+    max-width: 520px;
+    margin: 6px auto 0;
+    font-size: 11.5px;
+  }
+}

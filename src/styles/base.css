@@ -65,6 +65,14 @@
   }
 }
 
+@media (max-width: 900px) {
+  :root {
+    --page-gutter: 16px;
+    --grid-gap: 14px;
+    --header-height: 104px;
+  }
+}
+
 *,
 *::before,
 *::after {

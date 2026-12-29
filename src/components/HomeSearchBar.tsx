@@ -82,9 +82,9 @@ export function HomeSearchBar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Dismiss popover on outside click
+  // Dismiss popover on outside click/tap
   useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
       if (!containerRef.current) return;
       if (!containerRef.current.contains(e.target as Node)) {
         setIsFocused(false);
@@ -94,7 +94,11 @@ export function HomeSearchBar({
       }
     };
     document.addEventListener('mousedown', onPointerDown);
-    return () => document.removeEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+    };
   }, [panelMode, onPanelModeChange]);
 
   const queryHits: SearchHit[] = useMemo(() => {
@@ -197,9 +201,16 @@ export function HomeSearchBar({
           />
           {showPlaceholder && (
             <span className="search-pill__placeholder" aria-hidden="true">
-              {isCompact
-                ? '搜酒名、别名或原料'
-                : '搜酒名、别名或原料（金汤力 / Gin & Tonic / 黄瓜）'}
+              {isCompact ? (
+                '搜酒名、别名或原料'
+              ) : (
+                <>
+                  搜酒名、别名或原料
+                  <span className="search-pill__placeholder-extra">
+                    （金汤力 / Gin &amp; Tonic / 黄瓜）
+                  </span>
+                </>
+              )}
             </span>
           )}
         </div>

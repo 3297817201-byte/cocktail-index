@@ -72,6 +72,28 @@ function shuffleAllCocktails(list: Cocktail[], seedIconicCenter: boolean): Cockt
 }
 
 function computeLayoutParams(trackW: number, trackH: number) {
+  const isMobile = trackW > 0 && trackW <= 900;
+
+  if (isMobile) {
+    const safeH = Math.max(360, trackH || 460);
+    const cardW = Math.round(clamp(trackW * 0.72, 236, 316));
+    const cardH = Math.round(clamp(safeH * 0.84, 320, 444));
+    const dxSide = Math.round(cardW * 0.9);
+    const dxFar = Math.round(cardW * 1.7);
+
+    return {
+      isMobile: true,
+      cardW,
+      cardH,
+      cardScale: cardW / 316,
+      stops: [
+        [0.0, 0, 1.0, 1.0],
+        [1.0, dxSide, 0.85, 0.62],
+        [2.0, dxFar, 0.72, 0.0],
+      ] as Array<[number, number, number, number]>,
+    };
+  }
+
   const safeW = Math.max(960, trackW || 1440);
   const safeH = Math.max(480, trackH || 620);
 
@@ -87,6 +109,7 @@ function computeLayoutParams(trackW: number, trackH: number) {
   const dxFar = dxOuter + cardW * 0.45;
 
   return {
+    isMobile: false,
     cardW,
     cardH,
     cardScale,
@@ -141,34 +164,48 @@ export function DualCenterGallery({
   onBrowseIndex,
   onBrowseDaily,
 }: DualCenterGalleryProps) {
-  const [centerPos, setCenterPos] = useState(1.5);
+  const [centerPos, setCenterPos] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 900 ? 1 : 1.5,
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [hoverZone, setHoverZone] = useState<'left' | 'right' | null>(null);
-  const [trackSize, setTrackSize] = useState({ w: 1440, h: 620 });
+  const [trackSize, setTrackSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    h: typeof window !== 'undefined' ? Math.max(420, window.innerHeight - 160) : 620,
+  }));
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(1.5);
+  const posRef = useRef(typeof window !== 'undefined' && window.innerWidth <= 900 ? 1 : 1.5);
+  const isMobileRef = useRef(typeof window !== 'undefined' && window.innerWidth <= 900);
   const animRef = useRef<number | null>(null);
   const wheelSnapTimerRef = useRef<number | null>(null);
 
   const dragRef = useRef<{
     active: boolean;
     pointerId: number;
+    pointerType: string;
+    captured: boolean;
     startX: number;
+    startY: number;
     startPos: number;
     lastX: number;
     lastTime: number;
     velocity: number;
     moved: boolean;
+    lockedAxis: 'none' | 'x' | 'y';
   }>({
     active: false,
     pointerId: -1,
+    pointerType: 'mouse',
+    captured: false,
     startX: 0,
+    startY: 0,
     startPos: 1.5,
     lastX: 0,
     lastTime: 0,
     velocity: 0,
     moved: false,
+    lockedAxis: 'none',
   });
 
   const deck = useMemo(() => shuffleAllCocktails(cocktails, true), [cocktails]);
@@ -192,6 +229,18 @@ export function DualCenterGallery({
     () => computeLayoutParams(trackSize.w, trackSize.h),
     [trackSize.w, trackSize.h],
   );
+
+  useEffect(() => {
+    const prevMobile = isMobileRef.current;
+    isMobileRef.current = layout.isMobile;
+    if (prevMobile !== layout.isMobile) {
+      const snapped = layout.isMobile
+        ? Math.round(posRef.current)
+        : Math.round(posRef.current - 0.5) + 0.5;
+      posRef.current = snapped;
+      setCenterPos(snapped);
+    }
+  }, [layout.isMobile]);
 
   const n = deck.length;
   const centerFloor = Math.floor(centerPos);
@@ -223,7 +272,9 @@ export function DualCenterGallery({
   const snapToNearest = useCallback(
     (targetRaw: number) => {
       stopAnim();
-      const target = Math.round(targetRaw - 0.5) + 0.5;
+      const target = isMobileRef.current
+        ? Math.round(targetRaw)
+        : Math.round(targetRaw - 0.5) + 0.5;
       if (prefersReducedMotion()) {
         setPosImmediate(target);
         return;
@@ -253,7 +304,9 @@ export function DualCenterGallery({
 
   const stepBy = useCallback(
     (delta: number) => {
-      const currentSnapped = Math.round(posRef.current - 0.5) + 0.5;
+      const currentSnapped = isMobileRef.current
+        ? Math.round(posRef.current)
+        : Math.round(posRef.current - 0.5) + 0.5;
       snapToNearest(currentSnapped + delta);
     },
     [snapToNearest],
@@ -269,25 +322,34 @@ export function DualCenterGallery({
   }, [stopAnim]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopAnim();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    const isTouch = e.pointerType === 'touch';
+    if (!isTouch) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     dragRef.current = {
       active: true,
       pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      captured: !isTouch,
       startX: e.clientX,
+      startY: e.clientY,
       startPos: posRef.current,
       lastX: e.clientX,
       lastTime: performance.now(),
       velocity: 0,
       moved: false,
+      lockedAxis: isTouch ? 'none' : 'x',
     };
-    setIsDragging(true);
+    if (!isTouch) {
+      setIsDragging(true);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const trackEl = trackRef.current;
-    if (trackEl && !dragRef.current.active) {
+    if (trackEl && !dragRef.current.active && !layout.isMobile) {
       const r = trackEl.getBoundingClientRect();
       const relX = e.clientX - (r.left + r.width / 2);
       const centerHalfSpan = layout.cardW * 1.12;
@@ -303,6 +365,30 @@ export function DualCenterGallery({
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    if (d.lockedAxis === 'none') {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        d.lockedAxis = 'y';
+        d.active = false;
+        return;
+      }
+      if (Math.abs(dx) >= 8 && Math.abs(dx) >= Math.abs(dy)) {
+        d.lockedAxis = 'x';
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          d.captured = true;
+        } catch {
+          // Ignore
+        }
+        setIsDragging(true);
+      } else {
+        return;
+      }
+    }
+
+    if (d.lockedAxis === 'y') return;
+
     if (Math.abs(dx) >= 6) {
       d.moved = true;
     }
@@ -321,9 +407,11 @@ export function DualCenterGallery({
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
     const wasMoved = d.moved;
+    const wasCaptured = d.captured;
     d.active = false;
+    d.captured = false;
     setIsDragging(false);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+    if (wasCaptured && e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
@@ -343,7 +431,8 @@ export function DualCenterGallery({
     if (cardEl) {
       const u = Number(cardEl.getAttribute('data-slot-u') || '0');
       const cid = cardEl.getAttribute('data-gallery-id');
-      if (Math.abs(u) <= 0.72 && cid) {
+      const centerThreshold = layout.isMobile ? 0.45 : 0.72;
+      if (Math.abs(u) <= centerThreshold && cid) {
         setExpandOriginFromElement(cid, cardEl);
         onSelectCocktail(cid);
         return;
@@ -377,17 +466,19 @@ export function DualCenterGallery({
 
   const virtualSlots = useMemo(() => {
     if (n === 0) return [];
-    const startK = Math.floor(centerPos) - 4;
-    const endK = Math.ceil(centerPos) + 4;
+    const range = layout.isMobile ? 2 : 4;
+    const maxU = layout.isMobile ? 2.0 : 3.35;
+    const startK = Math.floor(centerPos) - range;
+    const endK = Math.ceil(centerPos) + range;
     const out: Array<{ k: number; drink: Cocktail; u: number }> = [];
     for (let k = startK; k <= endK; k++) {
       const u = k - centerPos;
-      if (Math.abs(u) > 3.35) continue;
+      if (Math.abs(u) > maxU) continue;
       const idx = ((k % n) + n) % n;
       out.push({ k, drink: deck[idx], u });
     }
     return out;
-  }, [deck, n, centerPos]);
+  }, [deck, n, centerPos, layout.isMobile]);
 
   const totalCount = n > 0 ? n.toLocaleString('en-US') : '1,215';
 
@@ -426,7 +517,7 @@ export function DualCenterGallery({
       >
         {virtualSlots.map(({ k, drink, u }) => {
           const { dx, scale, opacity, zIndex } = evalDualCenterSlot(u, layout.stops);
-          const isCenter = Math.abs(u) <= 0.72;
+          const isCenter = Math.abs(u) <= (layout.isMobile ? 0.45 : 0.72);
 
           return (
             <article

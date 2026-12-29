@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { assetUrl } from '../lib/assets';
 import { routeHref } from '../lib/router';
 import {
@@ -94,6 +95,7 @@ export function PantryIndexSection({
     saved ? saved.expandedCats : {},
   );
   const [showMoreCategories, setShowMoreCategories] = useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(saved ? saved.visibleCount : BATCH_SIZE);
   const [revealFromIndex, setRevealFromIndex] = useState(0);
 
@@ -281,6 +283,7 @@ export function PantryIndexSection({
   };
 
   const hasIngredientFilters = selectedIngIds.length > 0 || selectedBaseSpirit !== null;
+  const activeFilterCount = selectedIngIds.length + (selectedBaseSpirit ? 1 : 0);
   const hasAnyFilters = mode !== 'all' || hasIngredientFilters;
   const shown = filteredCocktails.slice(0, visibleCount);
   const filterKey = `${mode}-${selectedBaseSpirit ?? ''}-${selectedIngIds.join(',')}`;
@@ -297,8 +300,40 @@ export function PantryIndexSection({
       className="pantry-section-shell"
       aria-label="按原料找酒与全部鸡尾酒图鉴"
     >
+      {/* Mobile-only compact filter toggle bar (hidden on desktop >=901px) */}
+      <div className="pantry-mobile-bar">
+        <button
+          type="button"
+          className={`pantry-mobile-toggle${mobileFilterOpen ? ' is-open' : ''}${activeFilterCount > 0 ? ' has-active' : ''}`}
+          data-mobile-filter-toggle="true"
+          aria-expanded={mobileFilterOpen}
+          onClick={() => setMobileFilterOpen((v) => !v)}
+        >
+          <span className="pantry-mobile-toggle__left">
+            <SlidersHorizontal size={15} strokeWidth={1.6} aria-hidden="true" />
+            <span>按原料筛选</span>
+            {activeFilterCount > 0 && (
+              <span className="pantry-mobile-badge">已选 {activeFilterCount}</span>
+            )}
+          </span>
+          <span className="pantry-mobile-toggle__state">
+            {mobileFilterOpen ? '收起 ↑' : '展开 ↓'}
+          </span>
+        </button>
+
+        {hasIngredientFilters && (
+          <button
+            type="button"
+            className="pantry-mobile-clear"
+            onClick={resetFilters}
+          >
+            清空
+          </button>
+        )}
+      </div>
+
       {/* 3 Equal-Width Column Swiss Filter Matrix (4/12 each) */}
-      <div className="pantry-panel">
+      <div className={`pantry-panel${mobileFilterOpen ? ' is-mobile-open' : ''}`}>
         <div className="pantry-grid" data-categories-expanded={showMoreCategories ? 'true' : 'false'}>
           {orderedCategories.map((cat) => {
             const isExpanded = Boolean(expandedCats[cat.id]);

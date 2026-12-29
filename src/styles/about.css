@@ -386,6 +386,220 @@
   white-space: nowrap;
 }
 
+@media (max-width: 900px) {
+  .about-page--mobile {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .about-mobile-shell {
+    height: 100%;
+    padding-top: var(--header-height);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .about-mobile-topbar {
+    flex: 0 0 auto;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--bg-canvas);
+  }
+
+  .about-mobile-back {
+    align-self: flex-start;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .about-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .about-mobile-tab {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-muted);
+    min-height: 40px;
+    padding: 6px 6px;
+    border-radius: var(--radius-panel);
+    font-family: var(--font-zh);
+    font-size: 12px;
+    line-height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .about-mobile-tab.is-active {
+    background: var(--bg-canvas);
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .about-mobile-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .about-mobile-body {
+    padding-top: 16px;
+    padding-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-mobile-breathe {
+    animation: about-mobile-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes about-mobile-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .about-mobile-hero-glass {
+    width: 100%;
+    padding: 8px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-mobile-glass-img {
+    width: min(176px, 44vw);
+    height: min(176px, 44vw);
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  .about-page--mobile .about-panel {
+    max-width: none;
+  }
+
+  .about-page--mobile .about-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .about-page--mobile .about-en {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .about-page--mobile .about-prose {
+    margin-top: 16px;
+    gap: 12px;
+  }
+
+  .about-page--mobile .about-body,
+  .about-page--mobile .about-biz-intro,
+  .about-page--mobile .about-service__desc,
+  .about-page--mobile .about-biz-closing {
+    font-size: 14px;
+    line-height: 1.78;
+  }
+
+  .about-page--mobile .about-biz-intro {
+    margin-top: 14px;
+  }
+
+  .about-page--mobile .about-services {
+    margin-top: 16px;
+    gap: 14px;
+  }
+
+  .about-page--mobile .about-sig-xiaomo {
+    margin-top: 20px;
+    width: 104px;
+  }
+
+  .about-page--mobile .about-sig-invitation {
+    margin-top: 18px;
+    width: 200px;
+  }
+
+  .about-mobile-nav {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.96);
+    padding-top: 6px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .about-mobile-step-btn {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-zh);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .about-mobile-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .about-mobile-counter {
+    font-family: var(--font-latin);
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about-mobile-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .about-gear-guides {
     display: none;

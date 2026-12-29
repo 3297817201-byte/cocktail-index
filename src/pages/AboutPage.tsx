@@ -61,6 +61,9 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
 
   const [wheelPos, setWheelPos] = useState<number>(initialIdx);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 900 : false,
+  );
 
   const posRef = useRef<number>(initialIdx);
   const targetPosRef = useRef<number>(initialIdx);
@@ -69,6 +72,19 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
   const wheelAccumRef = useRef<number>(0);
   const wheelAccumResetRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const touchBoundaryRef = useRef<{ atTop: boolean; atBottom: boolean }>({
+    atTop: true,
+    atBottom: true,
+  });
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsMobileViewport(window.innerWidth <= 900);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const glasses = useMemo(
     () =>
@@ -80,7 +96,7 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
     [cocktailMap],
   );
 
-  // Strictly lock document to 100vh with zero extra scrollable whitespace while on /about
+  // Strictly lock document to 100dvh / 100vh with zero extra scrollable whitespace while on /about
   useEffect(() => {
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
@@ -90,8 +106,9 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
     window.scrollTo(0, 0);
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    document.documentElement.style.height = '100vh';
-    document.body.style.height = '100vh';
+    const vhUnit = window.innerWidth <= 900 ? '100dvh' : '100vh';
+    document.documentElement.style.height = vhUnit;
+    document.body.style.height = vhUnit;
 
     return () => {
       document.documentElement.style.overflow = prevHtmlOverflow;
@@ -99,7 +116,7 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
       document.documentElement.style.height = prevHtmlHeight;
       document.body.style.height = prevBodyHeight;
     };
-  }, []);
+  }, [isMobileViewport]);
 
   useEffect(() => {
     const idx = resolveSectionIndex(initialSection);
@@ -192,6 +209,7 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
+      if (isMobileViewport) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('.search-popover')) return;
       e.preventDefault();
@@ -238,8 +256,21 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
     };
 
     const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 1) {
-        touchStartYRef.current = e.touches[0].clientY;
+      if (e.touches.length !== 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.search-popover, .mobile-nav-drawer, .site-header')) {
+        touchStartYRef.current = null;
+        return;
+      }
+      touchStartYRef.current = e.touches[0].clientY;
+      const scrollEl = mobileScrollRef.current;
+      if (isMobileViewport && scrollEl) {
+        touchBoundaryRef.current = {
+          atTop: scrollEl.scrollTop <= 6,
+          atBottom: scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 6,
+        };
+      } else {
+        touchBoundaryRef.current = { atTop: true, atBottom: true };
       }
     };
 
@@ -247,7 +278,15 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
       if (touchStartYRef.current === null || e.changedTouches.length === 0) return;
       const dy = touchStartYRef.current - e.changedTouches[0].clientY;
       touchStartYRef.current = null;
-      if (Math.abs(dy) >= 36) {
+      const threshold = isMobileViewport ? 48 : 36;
+      if (Math.abs(dy) < threshold) return;
+      if (isMobileViewport) {
+        if (dy > 0 && touchBoundaryRef.current.atBottom) {
+          stepGear(1);
+        } else if (dy < 0 && touchBoundaryRef.current.atTop) {
+          stepGear(-1);
+        }
+      } else {
         stepGear(dy > 0 ? 1 : -1);
       }
     };
@@ -262,10 +301,16 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [stepGear]);
+  }, [stepGear, isMobileViewport]);
 
   const activeIndex = modScreen(Math.round(wheelPos));
   const backTarget = getBackTarget();
+
+  useEffect(() => {
+    if (isMobileViewport && mobileScrollRef.current) {
+      mobileScrollRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [activeIndex, isMobileViewport]);
 
   /**
    * Natural reading scroll direction:
@@ -320,6 +365,203 @@ export function AboutPage({ cocktailMap, initialSection }: AboutPageProps) {
     () => Array.from({ length: 24 }, (_, i) => (i * 360) / 24),
     [],
   );
+
+  const activeGlass = glasses[activeIndex] ?? glasses[0];
+
+  if (isMobileViewport) {
+    return (
+      <div className="about-page about-page--mobile page-breathe-enter">
+        <SiteHeader activePage="about" transparent />
+
+        <div
+          className="about-mobile-shell"
+          data-active-screen={activeIndex}
+          data-active-glass={ABOUT_GLASS_IDS[activeIndex]}
+        >
+          {/* Compact top bar: Back + 01 / 02 / 03 chapter tabs */}
+          <div className="about-mobile-topbar page-container">
+            <button
+              type="button"
+              className="page-back-btn about-mobile-back"
+              onClick={() => navigateBack('/')}
+            >
+              ← {backTarget.label}
+            </button>
+
+            <div className="about-mobile-tabs" role="tablist" aria-label="关于我们章节切换">
+              {SCREEN_LABELS.map((label, idx) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeIndex === idx}
+                  className={`about-mobile-tab${activeIndex === idx ? ' is-active' : ''}`}
+                  data-about-mobile-tab={idx}
+                  onClick={() => jumpToScreen(idx)}
+                >
+                  <span>{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="about-mobile-tab__label">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Vertically scrollable content pane: guarantees 0 text clipping even at 375x667 */}
+          <div ref={mobileScrollRef} className="about-mobile-scroll">
+            <main
+              key={activeIndex}
+              className="about-mobile-body page-container about-mobile-breathe"
+              aria-label={`关于我们 · ${SCREEN_LABELS[activeIndex]}`}
+            >
+              <div className="about-mobile-hero-glass">
+                <img
+                  src={activeGlass.src}
+                  alt=""
+                  className="about-mobile-glass-img"
+                  draggable={false}
+                />
+              </div>
+
+              {activeIndex === 0 && (
+                <article className="about-panel about-panel--xiaomo" data-about-panel="0">
+                  <h1 className="about-title">你好，我是小默。</h1>
+                  <p className="about-en">Hi, I&apos;m Xiaomo.</p>
+                  <div className="about-prose">
+                    <p className="about-body">
+                      一名专注于品牌视觉与数字设计的视觉设计师，也是 Cocktail Index 的独立创作者。
+                    </p>
+                    <p className="about-body">
+                      我一直对事物背后的结构与秩序充满好奇。从字体、色彩、图像与版式，到品牌系统、数字交互与人工智能，我希望通过设计重新理解那些看似熟悉的事物，并尝试赋予它们新的表达方式。
+                    </p>
+                    <p className="about-body">
+                      在接触酒馆品牌设计的过程中，我逐渐发现，鸡尾酒本身就是一种极具视觉表现力的媒介——杯型、色泽、透明度、材料与风味组合，共同构成了一个丰富而独特的视觉世界。于是我尝试将传统平面设计的思考方式与现代数字技术结合，重新构建一份属于互联网的鸡尾酒图鉴。
+                    </p>
+                    <p className="about-body">
+                      对我而言，设计不仅是创造好看的画面，更是整理信息、建立秩序，以及改善人与事物之间的连接。Cocktail Index 是一个不断尝试、修正与生长的作品，欢迎与你交流关于设计、技术，以及任何有趣的想法。
+                    </p>
+                  </div>
+                  <img
+                    src={assetUrl('/kb/brand/Xiaomo.svg')}
+                    alt="Xiaomo"
+                    className="about-sig-xiaomo"
+                    width={116}
+                    height={31}
+                    draggable={false}
+                  />
+                </article>
+              )}
+
+              {activeIndex === 1 && (
+                <article className="about-panel about-panel--intro" data-about-panel="1">
+                  <h1 className="about-title">从一杯酒开始。</h1>
+                  <p className="about-en">It begins with a cocktail.</p>
+                  <div className="about-prose">
+                    <p className="about-body">
+                      Cocktail Index 是一份持续更新的数字鸡尾酒图鉴，也是一个围绕鸡尾酒文化、视觉设计与知识探索展开的独立项目。
+                    </p>
+                    <p className="about-body">
+                      从经典酒谱中流传至今的配方，到现代调酒师不断创造的风味组合，每一杯鸡尾酒都有属于自己的形态、性格与故事。它们不仅仅是不同原料之间的组合，也承载着不同时代的生活方式、地域文化和人们对味觉的想象。
+                    </p>
+                    <p className="about-body">
+                      我们将散落在书籍、历史资料、酒谱与吧台之间的 1,215 款鸡尾酒与 21 种经典杯型重新整理，通过统一的视觉语言、实体酒卡般的克制排版与轻量化交互，建立一个开放、易于阅读的鸡尾酒知识空间。
+                    </p>
+                    <p className="about-body">
+                      在这里，你可以用中、英、日文或手边原料快速检索配方、沿虚线撕开纸页读一杯酒的故事，也可以从经典出发探索更多衍生可能。Cocktail Index 并不试图定义唯一的标准答案，希望每一次查阅，都能成为一次新的发现。
+                    </p>
+                  </div>
+                </article>
+              )}
+
+              {activeIndex === 2 && (
+                <article className="about-panel about-panel--business" data-about-panel="2">
+                  <h1 className="about-title">让设计走进你的酒馆。</h1>
+                  <p className="about-en">Designed for your bar.</p>
+                  <p className="about-biz-intro">
+                    Cocktail Index 的视觉设计不仅服务于数字图鉴本身，也希望能够延伸至真实的商业空间与品牌体验。如果你正在经营一家酒馆、筹备新的餐饮品牌，或正在寻找具有统一视觉风格的鸡尾酒素材，希望这里积累的设计经验与视觉资源能为你的项目提供帮助。
+                  </p>
+
+                  <div className="about-services">
+                    <div className="about-service">
+                      <h2 className="about-service__title">视觉素材与商业授权</h2>
+                      <p className="about-service__desc">
+                        提供风格统一的高清鸡尾酒图像、透明背景素材及系列化视觉素材包，支持单款选购、主题分类与批量交付，可应用于酒单、海报、社交媒体及数字平台。
+                      </p>
+                    </div>
+                    <div className="about-service">
+                      <h2 className="about-service__title">酒卡与酒单定制</h2>
+                      <p className="about-service__desc">
+                        结合酒馆自身品牌定位、空间气质与酒款特色，提供独立的酒卡系统、纸质实体酒单及数字酒单设计，让酒单既是清晰的阅读工具，也成为品牌视觉的一部分。
+                      </p>
+                    </div>
+                    <div className="about-service">
+                      <h2 className="about-service__title">品牌视觉设计</h2>
+                      <p className="about-service__desc">
+                        从品牌识别到实际落地，提供酒馆品牌视觉系统、宣传物料、包装及数字界面等相关设计服务，让每一个品牌拥有属于自己的视觉语言。
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="about-biz-closing">
+                    如需了解完整素材目录、商业授权方式、定制方案及项目报价，欢迎与我联系。
+                  </p>
+
+                  <img
+                    src={assetUrl('/kb/brand/Invitation.svg')}
+                    alt="Let's work together."
+                    className="about-sig-invitation"
+                    width={240}
+                    height={36}
+                    draggable={false}
+                  />
+                </article>
+              )}
+            </main>
+          </div>
+
+          {/* Fixed bottom screen stepper: 上一屏 · 01 / 03 · 下一屏 */}
+          <nav className="about-mobile-nav page-container" aria-label="关于我们翻屏控制">
+            <button
+              type="button"
+              className="about-mobile-step-btn"
+              data-about-mobile-step="prev"
+              onClick={() => stepGear(-1)}
+            >
+              <ChevronUp size={15} strokeWidth={1.6} aria-hidden="true" />
+              <span>上一屏</span>
+            </button>
+
+            <div className="about-mobile-indicator">
+              <span className="about-mobile-counter" aria-live="polite">
+                {String(activeIndex + 1).padStart(2, '0')} / 03
+              </span>
+              <div className="about-mobile-dots">
+                {SCREEN_LABELS.map((label, idx) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-label={label}
+                    aria-current={activeIndex === idx ? 'step' : undefined}
+                    className={`about-dot${activeIndex === idx ? ' is-active' : ''}`}
+                    onClick={() => jumpToScreen(idx)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="about-mobile-step-btn"
+              data-about-mobile-step="next"
+              onClick={() => stepGear(1)}
+            >
+              <span>下一屏</span>
+              <ChevronDown size={15} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </nav>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="about-page page-breathe-enter">

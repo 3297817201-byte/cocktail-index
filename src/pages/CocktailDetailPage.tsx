@@ -111,7 +111,8 @@ export function CocktailDetailPage({
     };
 
     const applyParallax = () => {
-      const reduced = prefersReducedMotion();
+      const isMobile = window.innerWidth <= 900;
+      const reduced = prefersReducedMotion() || isMobile;
       const dist = getTransitionDistance();
       const p = reduced ? 0 : clamp(window.scrollY / dist, 0, 1);
 
@@ -125,14 +126,24 @@ export function CocktailDetailPage({
 
       const bookEl = bookParallaxRef.current;
       if (bookEl) {
-        bookEl.style.transform = `translate3d(0, ${bookY.toFixed(1)}px, 0) scale(${bookScale.toFixed(4)})`;
-        bookEl.style.opacity = bookOpacity.toFixed(4);
+        if (isMobile) {
+          bookEl.style.transform = '';
+          bookEl.style.opacity = '';
+        } else {
+          bookEl.style.transform = `translate3d(0, ${bookY.toFixed(1)}px, 0) scale(${bookScale.toFixed(4)})`;
+          bookEl.style.opacity = bookOpacity.toFixed(4);
+        }
       }
 
       const arcEl = arcBlockRef.current;
       if (arcEl) {
-        arcEl.style.transform = `translate3d(0, ${arcY.toFixed(1)}px, 0) scale(${arcScale.toFixed(4)})`;
-        arcEl.style.opacity = arcOpacity.toFixed(4);
+        if (isMobile) {
+          arcEl.style.transform = '';
+          arcEl.style.opacity = '';
+        } else {
+          arcEl.style.transform = `translate3d(0, ${arcY.toFixed(1)}px, 0) scale(${arcScale.toFixed(4)})`;
+          arcEl.style.opacity = arcOpacity.toFixed(4);
+        }
       }
 
       const mainEl = mainRef.current;
@@ -230,7 +241,7 @@ export function CocktailDetailPage({
     setTearState((prev) => {
       if (prev === 'story' || prev === 'tearing') return prev;
       clearTearTimer();
-      if (prefersReducedMotion()) return 'story';
+      if (prefersReducedMotion() || window.innerWidth <= 900) return 'story';
       tearTimerRef.current = window.setTimeout(() => {
         setTearState('story');
         tearTimerRef.current = null;
@@ -243,7 +254,7 @@ export function CocktailDetailPage({
     setTearState((prev) => {
       if (prev === 'recipe' || prev === 'reattaching') return prev;
       clearTearTimer();
-      if (prefersReducedMotion()) return 'recipe';
+      if (prefersReducedMotion() || window.innerWidth <= 900) return 'recipe';
       tearTimerRef.current = window.setTimeout(() => {
         setTearState('recipe');
         tearTimerRef.current = null;
@@ -343,6 +354,7 @@ export function CocktailDetailPage({
         clearSuppressTimer();
         return;
       }
+      if (window.innerWidth <= 900) return;
       const target = e.target as HTMLElement;
       if (target.closest('button, a')) return;
       toggleTear();
@@ -516,6 +528,30 @@ export function CocktailDetailPage({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Mobile-only clear Recipe / Story segmented toggle bar (hidden on desktop >=901px) */}
+      <div className="book-mobile-tabs" role="tablist" aria-label="切换酒卡配方与故事">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!isStoryActive}
+          className={`book-mobile-tab${!isStoryActive ? ' is-active' : ''}`}
+          data-mobile-book-tab="recipe"
+          onClick={triggerReattach}
+        >
+          配方与风味
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isStoryActive}
+          className={`book-mobile-tab${isStoryActive ? ' is-active' : ''}`}
+          data-mobile-book-tab="story"
+          onClick={triggerTearOff}
+        >
+          酒款故事
+        </button>
       </div>
 
       {/* Original minimalist 2-dot page indicator (• •) */}
