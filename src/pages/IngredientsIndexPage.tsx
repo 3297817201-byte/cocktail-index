@@ -1,7 +1,7 @@
 import { SiteHeader } from '../components/SiteHeader';
 import { PantryIndexSection } from '../components/PantryIndexSection';
 import { getBackTarget, navigateBack } from '../lib/router';
-import type { Cocktail, IngredientsIndex, SearchIndexEntry } from '../types/kb';
+import type { Cocktail, FlavorFilter, IngredientsIndex, SearchIndexEntry } from '../types/kb';
 
 interface IngredientsIndexPageProps {
   cocktails: Cocktail[];
@@ -10,6 +10,7 @@ interface IngredientsIndexPageProps {
   initialMode: 'all' | 'classics' | 'refreshing';
   initialSpirit: string | null;
   initialIngredient: string | null;
+  initialFlavors?: Partial<FlavorFilter>;
   onNavigate: (to: string, opts?: { fromLabel?: string }) => void;
 }
 
@@ -20,6 +21,7 @@ export function IngredientsIndexPage({
   initialMode,
   initialSpirit,
   initialIngredient,
+  initialFlavors,
   onNavigate,
 }: IngredientsIndexPageProps) {
   const backTarget = getBackTarget();
@@ -46,6 +48,7 @@ export function IngredientsIndexPage({
           initialMode={initialMode}
           initialSpirit={initialSpirit}
           initialIngredient={initialIngredient}
+          initialFlavors={initialFlavors}
           onNavigate={onNavigate}
         />
       </main>

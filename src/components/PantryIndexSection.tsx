@@ -7,9 +7,40 @@ import {
   saveIndexViewState,
   setExpandOriginFromElement,
 } from '../lib/transition';
-import type { Cocktail, IngredientsIndex, SearchIndexEntry } from '../types/kb';
+import {
+  EMPTY_FLAVOR_FILTER,
+  FLAVOR_KEYS,
+  type Cocktail,
+  type FlavorFilter,
+  type FlavorKey,
+  type IngredientsIndex,
+  type SearchIndexEntry,
+} from '../types/kb';
 
 const BATCH_SIZE = 20;
+
+const FLAVOR_DIMENSIONS: ReadonlyArray<{ key: FlavorKey; label: string }> = [
+  { key: 'sour', label: '酸' },
+  { key: 'sweet', label: '甜' },
+  { key: 'bitter', label: '苦' },
+  { key: 'spicy', label: '辛' },
+  { key: 'salty', label: '咸' },
+  { key: 'alcoholic', label: '酒感' },
+];
+
+const FLAVOR_DOT_LEVELS = [1, 2, 3, 4, 5] as const;
+
+function normalizeFlavorFilter(input?: Partial<FlavorFilter> | null): FlavorFilter {
+  const out: FlavorFilter = { ...EMPTY_FLAVOR_FILTER };
+  if (!input) return out;
+  for (const key of FLAVOR_KEYS) {
+    const val = input[key];
+    if (typeof val === 'number' && Number.isFinite(val) && val >= 1 && val <= 5) {
+      out[key] = Math.round(val);
+    }
+  }
+  return out;
+}
 
 /** Top 3 highest-frequency dimensions filling 1 complete 3-column row (zero 3+1 gap); remaining 6 collapse behind "更多原料（共 9 类）" */
 const PRIMARY_CATEGORY_IDS = ['base-spirit', 'juice-acid', 'mixer'] as const;
@@ -44,6 +75,7 @@ interface PantryIndexSectionProps {
   initialMode?: 'all' | 'classics' | 'refreshing';
   initialSpirit?: string | null;
   initialIngredient?: string | null;
+  initialFlavors?: Partial<FlavorFilter>;
   embedded?: boolean;
   onNavigate: (to: string, opts?: { fromLabel?: string }) => void;
 }
@@ -63,13 +95,20 @@ export function PantryIndexSection({
   initialMode = 'all',
   initialSpirit = null,
   initialIngredient = null,
+  initialFlavors,
   embedded = false,
   onNavigate,
 }: PantryIndexSectionProps) {
-  const restoredRef = useRef(consumeIndexViewState());
+  const initialFlavorNorm = normalizeFlavorFilter(initialFlavors);
+  const initialFlavorsKey = FLAVOR_KEYS.map((k) => initialFlavorNorm[k]).join(',');
+  const hasUrlFlavors = FLAVOR_KEYS.some((k) => initialFlavorNorm[k] > 0);
+
   const hasUrlFilter =
-    initialMode !== 'all' || initialSpirit !== null || initialIngredient !== null;
-  const saved = !hasUrlFilter ? restoredRef.current : null;
+    initialMode !== 'all' ||
+    initialSpirit !== null ||
+    initialIngredient !== null ||
+    hasUrlFlavors;
+  const [saved] = useState(() => (!hasUrlFilter ? consumeIndexViewState() : null));
 
   const [mode, setMode] = useState<'all' | 'classics' | 'refreshing'>(
     saved ? saved.mode : initialMode,
@@ -91,6 +130,14 @@ export function PantryIndexSection({
     }
     return null;
   });
+  const [selectedFlavors, setSelectedFlavors] = useState<FlavorFilter>(() =>
+    saved?.selectedFlavors
+      ? normalizeFlavorFilter(saved.selectedFlavors)
+      : initialFlavorNorm,
+  );
+  const [hoveredDot, setHoveredDot] = useState<{ key: FlavorKey; value: number } | null>(
+    null,
+  );
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>(
     saved ? saved.expandedCats : {},
   );
@@ -123,9 +170,10 @@ export function PantryIndexSection({
     } else {
       setSelectedBaseSpirit(null);
     }
+    setSelectedFlavors(normalizeFlavorFilter(initialFlavors));
     setVisibleCount(BATCH_SIZE);
     setRevealFromIndex(0);
-  }, [initialMode, initialSpirit, initialIngredient]);
+  }, [initialMode, initialSpirit, initialIngredient, initialFlavorsKey]);
 
   // Restore scroll position when returning from a cocktail detail page
   useEffect(() => {
@@ -152,7 +200,8 @@ export function PantryIndexSection({
         ? SPIRIT_PARAM_MAP[initialSpirit].value
         : null,
     );
-  }, [hasUrlFilter, initialMode, initialSpirit, initialIngredient]);
+    setSelectedFlavors(normalizeFlavorFilter(initialFlavors));
+  }, [hasUrlFilter, initialMode, initialSpirit, initialIngredient, initialFlavorsKey]);
 
   const classicIdSet = useMemo(
     () => new Set(searchIndex.filter((e) => e.isClassic).map((e) => e.id)),
@@ -214,6 +263,20 @@ export function PantryIndexSection({
     return showMoreCategories ? [...primary, ...secondary] : primary;
   }, [ingredientsIndex, showMoreCategories]);
 
+  const activeFlavorEntries = useMemo(
+    () =>
+      FLAVOR_DIMENSIONS.filter(({ key }) => selectedFlavors[key] > 0).map(
+        ({ key, label }) => ({
+          key,
+          label,
+          value: selectedFlavors[key],
+        }),
+      ),
+    [selectedFlavors],
+  );
+
+  const flavorKey = FLAVOR_KEYS.map((k) => selectedFlavors[k]).join(',');
+
   const filteredCocktails = useMemo(() => {
     let list = cocktails;
 
@@ -236,8 +299,31 @@ export function PantryIndexSection({
       }
     }
 
+    if (activeFlavorEntries.length > 0) {
+      list = list.filter((c) =>
+        activeFlavorEntries.every(({ key, value }) => (c.flavor?.[key] ?? 0) >= value),
+      );
+      list = [...list].sort((a, b) => {
+        let distA = 0;
+        let distB = 0;
+        for (const { key, value } of activeFlavorEntries) {
+          distA += Math.abs((a.flavor?.[key] ?? 0) - value);
+          distB += Math.abs((b.flavor?.[key] ?? 0) - value);
+        }
+        return distA - distB;
+      });
+    }
+
     return list;
-  }, [cocktails, mode, classicIdSet, selectedBaseSpirit, selectedIngIds, ingredientMap]);
+  }, [
+    cocktails,
+    mode,
+    classicIdSet,
+    selectedBaseSpirit,
+    selectedIngIds,
+    ingredientMap,
+    activeFlavorEntries,
+  ]);
 
   // Real-time remaining hit counts per ingredient under current filter intersection
   const remainingCountByIng = useMemo(() => {
@@ -263,7 +349,7 @@ export function PantryIndexSection({
     }
     setVisibleCount(BATCH_SIZE);
     setRevealFromIndex(0);
-  }, [mode, selectedIngIds, selectedBaseSpirit]);
+  }, [mode, selectedIngIds, selectedBaseSpirit, flavorKey]);
 
   const handleExpandMore = () => {
     setRevealFromIndex(visibleCount);
@@ -276,17 +362,32 @@ export function PantryIndexSection({
     );
   };
 
+  const toggleFlavorDot = (key: FlavorKey, level: number) => {
+    setSelectedFlavors((prev) => ({
+      ...prev,
+      [key]: prev[key] === level ? 0 : level,
+    }));
+  };
+
+  const resetFlavors = () => {
+    setSelectedFlavors({ ...EMPTY_FLAVOR_FILTER });
+    setHoveredDot(null);
+  };
+
   const resetFilters = () => {
     setMode('all');
     setSelectedIngIds([]);
     setSelectedBaseSpirit(null);
+    setSelectedFlavors({ ...EMPTY_FLAVOR_FILTER });
+    setHoveredDot(null);
   };
 
   const hasIngredientFilters = selectedIngIds.length > 0 || selectedBaseSpirit !== null;
+  const hasFlavorFilters = activeFlavorEntries.length > 0;
   const activeFilterCount = selectedIngIds.length + (selectedBaseSpirit ? 1 : 0);
-  const hasAnyFilters = mode !== 'all' || hasIngredientFilters;
+  const hasAnyFilters = mode !== 'all' || hasIngredientFilters || hasFlavorFilters;
   const shown = filteredCocktails.slice(0, visibleCount);
-  const filterKey = `${mode}-${selectedBaseSpirit ?? ''}-${selectedIngIds.join(',')}`;
+  const filterKey = `${mode}-${selectedBaseSpirit ?? ''}-${selectedIngIds.join(',')}-${flavorKey}`;
 
   return (
     <section
@@ -300,6 +401,129 @@ export function PantryIndexSection({
       className="pantry-section-shell"
       aria-label="按原料找酒与全部鸡尾酒图鉴"
     >
+      {/* 6-Dimension 5-Dot Flavor Filter Bar (Book Card FLAVOR Aesthetic) */}
+      <div
+        className={`flavor-filter-bar${hasFlavorFilters ? ' has-active' : ''}`}
+        data-flavor-filter="true"
+        data-active-flavor-count={activeFlavorEntries.length}
+        role="region"
+        aria-label="按风味圆点筛选"
+      >
+        <div className="flavor-filter__head">
+          <span className="flavor-filter__label">按风味</span>
+          {hasFlavorFilters && (
+            <button
+              type="button"
+              className="flavor-filter__reset flavor-filter__reset--mobile"
+              data-flavor-reset-mobile="true"
+              onClick={resetFlavors}
+            >
+              重置风味
+            </button>
+          )}
+        </div>
+
+        <div className="flavor-filter__axes">
+          {FLAVOR_DIMENSIONS.map(({ key, label }) => {
+            const selectedVal = selectedFlavors[key];
+            const hoveredVal = hoveredDot?.key === key ? hoveredDot.value : 0;
+            const isHovered = hoveredVal > 0;
+            const isActive = selectedVal > 0;
+
+            return (
+              <div
+                key={key}
+                className={`flavor-filter__axis${isActive ? ' is-active' : ''}${isHovered ? ' is-hovering' : ''}`}
+                data-flavor-axis={key}
+                data-flavor-value={selectedVal}
+                onPointerLeave={() =>
+                  setHoveredDot((prev) => (prev?.key === key ? null : prev))
+                }
+              >
+                <span className="flavor-filter__axis-name">{label}</span>
+                <div
+                  className="flavor-filter__dots"
+                  role="group"
+                  aria-label={`${label}，当前${selectedVal > 0 ? ` ${selectedVal} 分` : '不限'}`}
+                >
+                  {FLAVOR_DOT_LEVELS.map((level) => {
+                    const isSelectedDot = level <= selectedVal;
+                    const isCancelPreview = isHovered && hoveredVal === selectedVal && isSelectedDot;
+                    const isPreviewAdd =
+                      isHovered &&
+                      hoveredVal !== selectedVal &&
+                      level <= hoveredVal &&
+                      !isSelectedDot;
+                    const isPreviewDim =
+                      isHovered &&
+                      hoveredVal !== selectedVal &&
+                      hoveredVal < selectedVal &&
+                      level > hoveredVal &&
+                      isSelectedDot;
+                    const isHoverTarget = isHovered && level === hoveredVal;
+
+                    const dotClass = [
+                      'flavor-filter__dot-btn',
+                      isSelectedDot ? 'is-on' : '',
+                      isPreviewAdd ? 'is-preview' : '',
+                      isPreviewDim ? 'is-preview-dim' : '',
+                      isCancelPreview ? 'is-cancel-preview' : '',
+                      isHoverTarget ? 'is-hover-target' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+
+                    const tooltipText =
+                      selectedVal === level
+                        ? `再次点击取消「${label}」筛选`
+                        : `点击设为 ${level} 分${label}（再次点击取消）`;
+
+                    return (
+                      <button
+                        key={level}
+                        type="button"
+                        className={dotClass}
+                        data-flavor-dot={`${key}-${level}`}
+                        aria-pressed={selectedVal === level}
+                        aria-label={tooltipText}
+                        title={tooltipText}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === 'mouse') {
+                            setHoveredDot({ key, value: level });
+                          }
+                        }}
+                        onClick={() => toggleFlavorDot(key, level)}
+                      >
+                        <span className="flavor-filter__dot-core" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {isHovered && (
+                  <span className="flavor-filter__hint" aria-hidden="true">
+                    {hoveredVal === selectedVal
+                      ? '再次点击取消'
+                      : `点击设为 ${hoveredVal} 分`}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className={`flavor-filter__reset flavor-filter__reset--desktop${hasFlavorFilters ? ' is-visible' : ''}`}
+          data-flavor-reset="true"
+          tabIndex={hasFlavorFilters ? 0 : -1}
+          aria-hidden={!hasFlavorFilters}
+          onClick={resetFlavors}
+        >
+          重置风味
+        </button>
+      </div>
+
       {/* Mobile-only compact filter toggle bar (hidden on desktop >=901px) */}
       <div className="pantry-mobile-bar">
         <button
@@ -497,10 +721,34 @@ export function PantryIndexSection({
       {/* 4-Column Equal-Width Swiss Cocktail Grid (3/12 per card) with Optical Baseline Calibration */}
       {shown.length === 0 ? (
         <div className="index-empty">
-          <p>当前原料组合暂无完全匹配的鸡尾酒。</p>
-          <button type="button" className="index-empty__btn" onClick={resetFilters}>
-            清空筛选，查看全部 {cocktails.length.toLocaleString('en-US')} 款
-          </button>
+          <p>
+            {hasFlavorFilters && (hasIngredientFilters || mode !== 'all')
+              ? '当前风味与原料组合暂无完全匹配的鸡尾酒。'
+              : hasFlavorFilters
+                ? '当前风味条件暂无完全匹配的鸡尾酒。'
+                : '当前原料组合暂无完全匹配的鸡尾酒。'}
+          </p>
+          <div className="index-empty__actions">
+            {hasFlavorFilters && (
+              <button
+                type="button"
+                className="index-empty__btn"
+                data-empty-clear-flavor="true"
+                onClick={resetFlavors}
+              >
+                清空风味条件
+              </button>
+            )}
+            {(!hasFlavorFilters || hasIngredientFilters || mode !== 'all') && (
+              <button
+                type="button"
+                className={`index-empty__btn${hasFlavorFilters ? ' index-empty__btn--subtle' : ''}`}
+                onClick={resetFilters}
+              >
+                清空筛选，查看全部 {cocktails.length.toLocaleString('en-US')} 款
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div
@@ -529,12 +777,14 @@ export function PantryIndexSection({
                 className={`index-card${isNewlyRevealed ? ' index-card--reveal' : ''}`}
                 style={isNewlyRevealed ? { animationDelay: `${staggerMs}ms` } : undefined}
                 data-cocktail-id={drink.id}
+                data-flavor={`${drink.flavor.sour},${drink.flavor.sweet},${drink.flavor.bitter},${drink.flavor.spicy},${drink.flavor.salty},${drink.flavor.alcoholic}`}
                 onClick={(e) => {
                   e.preventDefault();
                   saveIndexViewState({
                     mode,
                     selectedIngIds,
                     selectedBaseSpirit,
+                    selectedFlavors,
                     expandedCats,
                     visibleCount,
                     scrollY: window.scrollY,

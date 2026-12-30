@@ -1,3 +1,5 @@
+import type { FlavorFilter } from '../types/kb';
+
 /**
  * Lightweight client-side transition & state store for:
  * 1) Shared-origin FLIP scale-expand animation when opening any cocktail book card
@@ -24,6 +26,7 @@ export interface SavedIndexState {
   mode: 'all' | 'classics' | 'refreshing';
   selectedIngIds: string[];
   selectedBaseSpirit: string | null;
+  selectedFlavors?: FlavorFilter;
   expandedCats: Record<string, boolean>;
   visibleCount: number;
   scrollY: number;
@@ -94,6 +97,7 @@ export function saveIndexViewState(state: SavedIndexState): void {
   savedIndexState = {
     ...state,
     selectedIngIds: [...state.selectedIngIds],
+    selectedFlavors: state.selectedFlavors ? { ...state.selectedFlavors } : undefined,
     expandedCats: { ...state.expandedCats },
   };
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BASE_PATH, BASE_URL } from './assets';
 import { cancelSmoothScroll } from './smoothScroll';
+import { FLAVOR_KEYS, type FlavorFilter } from '../types/kb';
 
 export function stripBasePath(pathname: string): string {
   if (!BASE_PATH) {
@@ -50,6 +51,7 @@ export type AppRoute =
       mode: 'all' | 'classics' | 'refreshing';
       spirit: string | null;
       ingredient: string | null;
+      flavors: Partial<FlavorFilter>;
     }
   | { page: 'cocktail'; id: string }
   | { page: 'glassware'; id: string | null }
@@ -104,11 +106,22 @@ export function parseLocation(pathname: string, search: string, hash: string): A
     const rawMode = params.get('mode');
     const mode: 'all' | 'classics' | 'refreshing' =
       rawMode === 'classics' || rawMode === 'refreshing' ? rawMode : 'all';
+    const flavors: Partial<FlavorFilter> = {};
+    for (const k of FLAVOR_KEYS) {
+      const raw = params.get(k);
+      if (raw !== null) {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5) {
+          flavors[k] = parsed;
+        }
+      }
+    }
     return {
       page: 'index',
       mode,
       spirit: params.get('spirit'),
       ingredient: params.get('ing'),
+      flavors,
     };
   }
 

@@ -216,6 +216,7 @@ export function App() {
         initialMode={route.mode}
         initialSpirit={route.spirit}
         initialIngredient={route.ingredient}
+        initialFlavors={route.flavors}
         onNavigate={go}
       />
     );

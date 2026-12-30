@@ -12,6 +12,28 @@ export interface CocktailFlavor {
   alcoholic: number;
 }
 
+export type FlavorKey = keyof CocktailFlavor;
+
+export type FlavorFilter = Record<FlavorKey, number>;
+
+export const FLAVOR_KEYS: readonly FlavorKey[] = [
+  'sour',
+  'sweet',
+  'bitter',
+  'spicy',
+  'salty',
+  'alcoholic',
+] as const;
+
+export const EMPTY_FLAVOR_FILTER: FlavorFilter = {
+  sour: 0,
+  sweet: 0,
+  bitter: 0,
+  spicy: 0,
+  salty: 0,
+  alcoholic: 0,
+};
+
 export interface OpticalMetrics {
   leftPadRatio: number;
   rightPadRatio: number;
